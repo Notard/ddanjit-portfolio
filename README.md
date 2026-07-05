@@ -24,4 +24,4 @@
 
 ## 배포 메모
 
-이 폴더는 배포용으로 독립되어 있습니다. `projects/` 안에 각 딴짓의 HTML 파일이 함께 들어 있으므로, `ddanjit-portfolio` 폴더만 정적 사이트로 올리면 됩니다.
+이 폴더는 배포용으로 독립되어 있습니다. `projects/` 안에 각 딴짓의 HTML 파일이 함께 들어 있으므로, `ddanjit-portfolio` 폴더만 정적 사이트로 올리면 됩니다. GitHub Pages에서는 `main` 브랜치의 루트가 그대로 공개됩니다.
