@@ -4,7 +4,8 @@ const projects = [
     description: "클릭하면 통통 튀는 샌드위치 애니메이션.",
     href: "projects/01/index.html",
     preview: "assets/previews/01.png",
-    tag: "animation"
+    tag: "animation",
+    featured: true
   },
   {
     title: "Counter",
@@ -67,7 +68,8 @@ const projects = [
     description: "카세트테이프처럼 느리게 남기는 작은 메모장.",
     href: "projects/10/memo-app/index.html",
     preview: "assets/previews/10.png",
-    tag: "memo"
+    tag: "memo",
+    featured: true
   },
   {
     title: "오늘의 운세 카드",
@@ -81,14 +83,16 @@ const projects = [
     description: "낯선 우표들을 넘겨 보는 작은 수집첩.",
     href: "projects/12/strange-postage-stamp/index.html",
     preview: "assets/previews/12.png",
-    tag: "collection"
+    tag: "collection",
+    featured: true
   },
   {
     title: "Paper Doll Desk",
     description: "책상 위 종이 인형을 만지는 듯한 장면.",
     href: "projects/13/paper-doll-fox/index.html",
     preview: "assets/previews/13.png",
-    tag: "toy"
+    tag: "toy",
+    featured: true
   },
   {
     title: "나만의 캐릭터 만들기",
@@ -151,7 +155,8 @@ const projects = [
     description: "필요할 때마다 짧은 응원을 뽑아 보는 페이지.",
     href: "projects/22/daily-encouragements/index.html",
     preview: "assets/previews/22.png",
-    tag: "message"
+    tag: "message",
+    featured: true
   },
   {
     title: "오늘 기분 기록",

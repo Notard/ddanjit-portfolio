@@ -10,15 +10,23 @@
   <main>
     <header class="site-header">
       <div>
-        <p class="eyebrow">small web experiments</p>
-        <h1>웹 딴짓 포트폴리오</h1>
-        <p class="intro">만들어 둔 작은 웹 실험들을 한곳에 모았습니다. 궁금한 카드를 눌러 바로 열어 볼 수 있어요.</p>
+        <p class="eyebrow">Notard's small web experiments</p>
+        <h1>Notard의 웹 딴짓 모음</h1>
+        <p class="intro">작은 아이디어를 바로 만져 볼 수 있는 웹 화면으로 만들어 보는 사람입니다.</p>
       </div>
       <div class="header-panel" aria-label="포트폴리오 요약">
         <strong data-project-count>0개의 딴짓</strong>
-        <span>새 딴짓은 projects.js에 한 줄 더하면 됩니다.</span>
+        <span>마음에 드는 딴짓은 크게, 나머지는 차곡차곡 모았습니다.</span>
       </div>
     </header>
+
+    <section class="featured-section" data-featured-section aria-label="대표 딴짓">
+      <div class="section-heading">
+        <p class="eyebrow">favorites</p>
+        <h2>요즘 제일 마음에 드는 것들</h2>
+      </div>
+      <div class="featured-grid" data-featured-grid></div>
+    </section>
 
     <section class="toolbar" aria-label="포트폴리오 필터">
       <label class="search-box">
@@ -29,6 +37,10 @@
     </section>
 
     <p class="empty-state" data-empty hidden>아직 맞는 카드가 없습니다. 검색어나 태그를 조금 바꿔 보세요.</p>
+    <div class="section-heading compact" data-archive-heading>
+      <p class="eyebrow">archive</p>
+      <h2>나머지 딴짓들</h2>
+    </div>
     <section class="project-grid" data-project-grid aria-label="웹 딴짓 목록"></section>
   </main>
 

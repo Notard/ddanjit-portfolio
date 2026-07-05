@@ -9,6 +9,7 @@
 - 추가: 배열에 객체 하나를 더 넣습니다.
 - 삭제: 해당 객체를 지웁니다.
 - 순서 변경: 객체 순서를 바꿉니다.
+- 크게 보여 주기: 원하는 객체에 `featured: true`를 넣습니다.
 
 ```js
 {
@@ -16,7 +17,8 @@
   description: "한 줄 설명",
   href: "projects/28/new-project/index.html",
   preview: "assets/previews/28.png",
-  tag: "tool"
+  tag: "tool",
+  featured: true
 }
 ```
 
