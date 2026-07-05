@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹 딴짓 포트폴리오</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">small web experiments</p>
+        <h1>웹 딴짓 포트폴리오</h1>
+        <p class="intro">만들어 둔 작은 웹 실험들을 한곳에 모았습니다. 궁금한 카드를 눌러 바로 열어 볼 수 있어요.</p>
+      </div>
+      <div class="header-panel" aria-label="포트폴리오 요약">
+        <strong data-project-count>0개의 딴짓</strong>
+        <span>새 딴짓은 projects.js에 한 줄 더하면 됩니다.</span>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="포트폴리오 필터">
+      <label class="search-box">
+        <span>검색</span>
+        <input data-search type="search" placeholder="제목, 설명, 태그로 찾기">
+      </label>
+      <div class="tag-list" data-tag-list aria-label="태그 필터"></div>
+    </section>
+
+    <p class="empty-state" data-empty hidden>아직 맞는 카드가 없습니다. 검색어나 태그를 조금 바꿔 보세요.</p>
+    <section class="project-grid" data-project-grid aria-label="웹 딴짓 목록"></section>
+  </main>
+
+  <script src="projects.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

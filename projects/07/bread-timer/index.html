@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>빵 굽는 타이머</title>
+  <style>
+    @property --bread-color {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #fff0c5;
+    }
+
+    @property --bread-crust {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #edc37a;
+    }
+
+    @property --bread-spot {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #f6d99c;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg: #f7f3ec;
+      --panel: #fffaf2;
+      --ink: #2d2620;
+      --muted: #74695e;
+      --line: #dfd0bd;
+      --accent: #b9542d;
+      --accent-dark: #8f3c20;
+      --green: #587f4a;
+      --bread-color: #fff0c5;
+      --bread-crust: #edc37a;
+      --bread-spot: #f6d99c;
+      --shadow: 0 20px 50px rgba(73, 50, 29, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top left, rgba(255, 231, 187, 0.9), transparent 34rem),
+        linear-gradient(135deg, #f7f3ec 0%, #f0e2d2 100%);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100%, 520px);
+      padding: 30px;
+      border: 1px solid rgba(126, 88, 48, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 250, 242, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #f0c17c;
+      font-size: 32px;
+      box-shadow: inset 0 -7px 0 rgba(116, 70, 32, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(28px, 6vw, 40px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .timer {
+      display: grid;
+      gap: 20px;
+    }
+
+    .time-display {
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      min-height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 245, 228, 0.8)),
+        var(--panel);
+      font-variant-numeric: tabular-nums;
+      padding: 22px;
+    }
+
+    .bread-scene {
+      width: min(100%, 260px);
+      aspect-ratio: 260 / 150;
+      display: grid;
+      place-items: center;
+    }
+
+    .bread-scene svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 14px 18px rgba(83, 55, 31, 0.18));
+    }
+
+    .bread-body {
+      fill: var(--bread-color);
+      transition: fill 0.6s ease;
+    }
+
+    .bread-crust {
+      fill: none;
+      stroke: var(--bread-crust);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.6s ease;
+    }
+
+    .bread-score {
+      fill: none;
+      stroke: color-mix(in srgb, var(--bread-crust) 74%, white);
+      stroke-width: 7;
+      stroke-linecap: round;
+      opacity: 0.9;
+      transition: stroke 0.6s ease;
+    }
+
+    .toast-spot {
+      fill: var(--bread-spot);
+      opacity: var(--spot-opacity, 0.15);
+      transition: fill 0.6s ease, opacity 0.6s ease;
+    }
+
+    #remaining {
+      font-size: clamp(52px, 14vw, 78px);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    #status {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      height: 52px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 12px;
+      background: #fffdf8;
+      color: var(--ink);
+      font: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid rgba(185, 84, 45, 0.28);
+      outline-offset: 2px;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 14px;
+      color: var(--ink);
+      background: #ead8bf;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(80, 54, 32, 0.12);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .done {
+      animation: pulse 0.9s ease-in-out infinite alternate;
+    }
+
+    .running #status {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .finished #status {
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    @keyframes pulse {
+      from {
+        box-shadow: 0 0 0 0 rgba(185, 84, 45, 0.22);
+      }
+      to {
+        box-shadow: 0 0 0 16px rgba(185, 84, 45, 0);
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: 14px;
+      }
+
+      main {
+        padding: 22px;
+      }
+
+      .top {
+        align-items: flex-start;
+      }
+
+      .mark {
+        width: 50px;
+        height: 50px;
+        font-size: 28px;
+      }
+
+      .presets,
+      .actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .primary {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div class="top">
+      <div class="mark" aria-hidden="true">🍞</div>
+      <div>
+        <h1>빵 굽는 타이머</h1>
+        <p>시간을 맞추고 시작하면 완료될 때 알려줍니다.</p>
+      </div>
+    </div>
+
+    <section class="timer" aria-label="타이머">
+      <div class="time-display" id="displayPanel">
+        <div class="bread-scene" aria-hidden="true">
+          <svg viewBox="0 0 260 150" role="img">
+            <path class="bread-body" d="M35 130h190c7 0 13-6 13-13V74c0-38-31-64-68-52-14-18-43-18-57 0-37-12-68 14-68 52v43c0 7 6 13 13 13Z"></path>
+            <path class="bread-crust" d="M35 130h190c7 0 13-6 13-13V74c0-38-31-64-68-52-14-18-43-18-57 0-37-12-68 14-68 52v43c0 7 6 13 13 13Z"></path>
+            <path class="bread-score" d="M78 64c16 10 32 10 48 0"></path>
+            <path class="bread-score" d="M132 56c15 12 31 13 48 2"></path>
+            <ellipse class="toast-spot" cx="82" cy="98" rx="18" ry="10" transform="rotate(-12 82 98)"></ellipse>
+            <ellipse class="toast-spot" cx="166" cy="100" rx="22" ry="11" transform="rotate(10 166 100)"></ellipse>
+            <ellipse class="toast-spot" cx="132" cy="118" rx="16" ry="7" transform="rotate(-4 132 118)"></ellipse>
+          </svg>
+        </div>
+        <div id="remaining" aria-live="polite">20:00</div>
+      </div>
+
+      <div id="status" role="status">구울 시간을 정해 주세요.</div>
+
+      <div class="inputs">
+        <label>
+          분
+          <input id="minutes" type="number" min="0" max="999" value="20" inputmode="numeric">
+        </label>
+        <label>
+          초
+          <input id="seconds" type="number" min="0" max="59" value="0" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="presets" aria-label="빠른 시간 설정">
+        <button type="button" data-minutes="5">5분</button>
+        <button type="button" data-minutes="10">10분</button>
+        <button type="button" data-minutes="15">15분</button>
+        <button type="button" data-minutes="20">20분</button>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="start" type="button">시작</button>
+        <button id="pause" type="button">일시정지</button>
+        <button id="reset" type="button">초기화</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const app = document.querySelector("#app");
+    const displayPanel = document.querySelector("#displayPanel");
+    const remainingEl = document.querySelector("#remaining");
+    const statusEl = document.querySelector("#status");
+    const minutesEl = document.querySelector("#minutes");
+    const secondsEl = document.querySelector("#seconds");
+    const startBtn = document.querySelector("#start");
+    const pauseBtn = document.querySelector("#pause");
+    const resetBtn = document.querySelector("#reset");
+    const presetBtns = document.querySelectorAll("[data-minutes]");
+
+    let totalSeconds = readInputSeconds();
+    let remainingSeconds = totalSeconds;
+    let timerId = null;
+    let audioContext = null;
+
+    const bakeColors = {
+      start: [255, 240, 197],
+      middle: [230, 166, 82],
+      end: [144, 75, 35]
+    };
+
+    function clampNumber(value, min, max) {
+      const number = Number.parseInt(value, 10);
+      if (Number.isNaN(number)) return min;
+      return Math.min(Math.max(number, min), max);
+    }
+
+    function readInputSeconds() {
+      const minutes = clampNumber(minutesEl.value, 0, 999);
+      const seconds = clampNumber(secondsEl.value, 0, 59);
+      minutesEl.value = minutes;
+      secondsEl.value = seconds;
+      return minutes * 60 + seconds;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function mixColor(from, to, amount) {
+      const color = from.map((channel, index) => {
+        return Math.round(channel + (to[index] - channel) * amount);
+      });
+      return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+    }
+
+    function getBakeProgress() {
+      if (totalSeconds <= 0) return 0;
+      return Math.min(Math.max(1 - remainingSeconds / totalSeconds, 0), 1);
+    }
+
+    function getBakePhrase(progress) {
+      if (remainingSeconds <= 0) return "다 구워졌어요";
+      if (progress >= 0.82) return "거의 다 됐어요";
+      if (progress >= 0.5) return "노릇노릇";
+      if (progress >= 0.22) return "천천히 익어가요";
+      return "이제 시작";
+    }
+
+    function updateBakeLook(syncPhrase = false) {
+      const progress = getBakeProgress();
+      const firstHalf = Math.min(progress / 0.55, 1);
+      const secondHalf = Math.max((progress - 0.55) / 0.45, 0);
+      const baseColor = progress < 0.55
+        ? mixColor(bakeColors.start, bakeColors.middle, firstHalf)
+        : mixColor(bakeColors.middle, bakeColors.end, secondHalf);
+      const deepColor = progress < 0.55
+        ? mixColor([237, 195, 122], [184, 105, 48], firstHalf)
+        : mixColor([184, 105, 48], [118, 52, 25], secondHalf);
+      const panelColor = progress < 0.55
+        ? mixColor([255, 247, 222], [244, 202, 132], firstHalf)
+        : mixColor([244, 202, 132], [193, 117, 59], secondHalf);
+
+      document.documentElement.style.setProperty("--bread-color", baseColor);
+      document.documentElement.style.setProperty("--bread-crust", deepColor);
+      document.documentElement.style.setProperty("--bread-spot", panelColor);
+      document.documentElement.style.setProperty("--spot-opacity", 0.14 + progress * 0.54);
+
+      if (syncPhrase) {
+        statusEl.textContent = getBakePhrase(progress);
+      }
+    }
+
+    function updateDisplay(syncPhrase = false) {
+      remainingEl.textContent = formatTime(remainingSeconds);
+      document.title = `${formatTime(remainingSeconds)} - 빵 굽는 타이머`;
+      updateBakeLook(syncPhrase);
+    }
+
+    function setStatus(message, state) {
+      statusEl.textContent = message;
+      app.classList.toggle("running", state === "running");
+      app.classList.toggle("finished", state === "finished");
+      displayPanel.classList.toggle("done", state === "finished");
+    }
+
+    function stopTimer() {
+      window.clearInterval(timerId);
+      timerId = null;
+      startBtn.textContent = remainingSeconds < totalSeconds ? "다시 시작" : "시작";
+    }
+
+    function prepareAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+    }
+
+    function playBell() {
+      if (!audioContext) return;
+      const notes = [880, 1108, 1320];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        const startAt = audioContext.currentTime + index * 0.18;
+        gain.gain.setValueAtTime(0.001, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.22, startAt + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.15);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + 0.17);
+      });
+    }
+
+    function notifyDone() {
+      setStatus("다 구워졌어요", "finished");
+      playBell();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("빵 굽는 타이머", {
+          body: "설정한 시간이 끝났어요.",
+          silent: true
+        });
+      }
+    }
+
+    async function askNotificationPermission() {
+      if (!("Notification" in window) || Notification.permission !== "default") return;
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // 브라우저가 파일 실행에서 알림 권한을 막아도 화면과 소리 알림은 계속 동작합니다.
+      }
+    }
+
+    function startTimer() {
+      prepareAudio();
+      askNotificationPermission();
+      displayPanel.classList.remove("done");
+
+      if (!timerId) {
+        const inputSeconds = readInputSeconds();
+        if (remainingSeconds <= 0 || remainingSeconds === totalSeconds) {
+          totalSeconds = inputSeconds;
+          remainingSeconds = inputSeconds;
+        }
+      }
+
+      if (remainingSeconds <= 0) {
+        setStatus("1초 이상으로 시간을 정해 주세요.", "");
+        updateDisplay();
+        return;
+      }
+
+      updateDisplay(true);
+      setStatus(getBakePhrase(getBakeProgress()), "running");
+      startBtn.textContent = "진행 중";
+      timerId = window.setInterval(() => {
+        remainingSeconds -= 1;
+        updateDisplay(true);
+
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          updateDisplay(true);
+          stopTimer();
+          startBtn.textContent = "다시 굽기";
+          notifyDone();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!timerId) return;
+      stopTimer();
+      setStatus("잠시 멈췄습니다.", "");
+    }
+
+    function resetTimer() {
+      stopTimer();
+      totalSeconds = readInputSeconds();
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      setStatus("구울 시간을 정해 주세요.", "");
+      startBtn.textContent = "시작";
+    }
+
+    function syncFromInputs() {
+      if (timerId) return;
+      totalSeconds = readInputSeconds();
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      setStatus("구울 시간을 정해 주세요.", "");
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (timerId) return;
+      startTimer();
+    });
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+    minutesEl.addEventListener("input", syncFromInputs);
+    secondsEl.addEventListener("input", syncFromInputs);
+
+    presetBtns.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (timerId) return;
+        minutesEl.value = button.dataset.minutes;
+        secondsEl.value = 0;
+        syncFromInputs();
+      });
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>

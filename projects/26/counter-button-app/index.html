@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#176b87" />
+    <title>하나씩 카운터</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app" aria-labelledby="app-title">
+      <section class="counter-panel">
+        <p class="eyebrow" id="app-title">하나씩 카운터</p>
+        <output class="count" id="count" aria-live="polite">0</output>
+        <button class="tap-button" id="tapButton" type="button">
+          +1
+        </button>
+        <button class="reset-button" id="resetButton" type="button">
+          초기화
+        </button>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

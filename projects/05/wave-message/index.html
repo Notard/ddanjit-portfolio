@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>응원 문구</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-top: #10213a;
+      --bg-bottom: #07111f;
+      --text: #fff8e7;
+      --glow: rgba(111, 214, 255, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(255, 213, 128, 0.18), transparent 32%),
+        radial-gradient(circle at 76% 68%, rgba(86, 190, 255, 0.2), transparent 34%),
+        linear-gradient(145deg, var(--bg-top), var(--bg-bottom));
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    .message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.04em;
+      width: min(92vw, 1180px);
+      padding: 32px;
+      color: var(--text);
+      font-size: clamp(46px, 9vw, 128px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0;
+      text-align: center;
+      text-shadow:
+        0 0 18px rgba(255, 248, 231, 0.34),
+        0 0 42px var(--glow);
+      white-space: nowrap;
+    }
+
+    .message span {
+      display: inline-block;
+      animation: wave 2.6s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.08s);
+      transform-origin: center bottom;
+    }
+
+    .space {
+      width: 0.36em;
+    }
+
+    @keyframes wave {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      25% {
+        transform: translateY(-0.24em) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(0.08em) rotate(1deg);
+      }
+      75% {
+        transform: translateY(-0.14em) rotate(2deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .message span {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="message" aria-live="polite"></main>
+
+  <script>
+    const messages = [
+      "오늘도 잘 해내고 있어",
+      "푹 자고 내일 또",
+      "지금도 충분해",
+      "천천히 가도 돼"
+    ];
+
+    const message = messages[Math.floor(Math.random() * messages.length)];
+    const container = document.querySelector(".message");
+
+    document.title = message;
+    container.setAttribute("aria-label", message);
+
+    [...message].forEach((letter, index) => {
+      const span = document.createElement("span");
+      span.style.setProperty("--i", index);
+
+      if (letter === " ") {
+        span.className = "space";
+        span.setAttribute("aria-hidden", "true");
+      } else {
+        span.textContent = letter;
+      }
+
+      container.appendChild(span);
+    });
+  </script>
+</body>
+</html>

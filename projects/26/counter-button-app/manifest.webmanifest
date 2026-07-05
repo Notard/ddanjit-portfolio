@@ -1,0 +1,18 @@
+{
+  "name": "하나씩 카운터",
+  "short_name": "카운터",
+  "description": "누를 때마다 숫자가 하나씩 올라가고, 다시 열어도 값이 남는 간단한 카운터입니다.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#176b87",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Counter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #15171a;
+      transition: background 500ms ease;
+    }
+
+    body.bright {
+      background: #fff7e8;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    #count {
+      margin: 0;
+      font-size: clamp(96px, 18vw, 180px);
+      line-height: 1;
+      font-weight: 700;
+      transition: color 160ms ease;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    #count.pop {
+      animation: number-pop 260ms cubic-bezier(0.2, 0.9, 0.25, 1.25);
+      color: #2563eb;
+    }
+
+    #reward {
+      min-height: 26px;
+      margin: -10px 0 -8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #d97706;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+    }
+
+    #reward.show {
+      animation: reward-toast 1200ms ease both;
+    }
+
+    button {
+      min-width: 160px;
+      border: 0;
+      border-radius: 8px;
+      padding: 14px 22px;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      background: #2563eb;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+      transition:
+        transform 120ms ease,
+        background 160ms ease,
+        box-shadow 160ms ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:active {
+      transform: translateY(3px) scale(0.98);
+      background: #1e40af;
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    @keyframes number-pop {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+
+      45% {
+        transform: translateY(-10px) scale(1.12);
+      }
+
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes reward-toast {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      18%,
+      72% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="count">0</h1>
+    <div id="reward" aria-live="polite"></div>
+    <button id="increaseButton" type="button">올리기</button>
+  </main>
+
+  <script>
+    const countElement = document.getElementById("count");
+    const rewardElement = document.getElementById("reward");
+    const increaseButton = document.getElementById("increaseButton");
+    const rewards = ["좋아!", "10번 돌파!", "잘하고 있어!", "계속 가자!"];
+    let count = 0;
+
+    increaseButton.addEventListener("click", () => {
+      count += 1;
+      countElement.textContent = count;
+      countElement.classList.remove("pop");
+      void countElement.offsetWidth;
+      countElement.classList.add("pop");
+
+      if (count % 10 === 0) {
+        const rewardIndex = (count / 10 - 1) % rewards.length;
+        rewardElement.textContent = rewards[rewardIndex];
+        rewardElement.classList.remove("show");
+        void rewardElement.offsetWidth;
+        rewardElement.classList.add("show");
+      }
+
+      if (count > 100) {
+        document.body.classList.add("bright");
+      }
+    });
+  </script>
+</body>
+</html>

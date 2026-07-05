@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>배포 사다리</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="ladder.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="kicker">2026년 7월 5일 기준</p>
+        <h1>배포 사다리</h1>
+        <p>
+          지금 만든 카운터 앱을 가까운 곳부터 더 넓은 스토어까지 올릴 때,
+          무엇이 필요하고 어디서 심사를 받는지 한눈에 볼 수 있게 정리했습니다.
+        </p>
+      </header>
+
+      <section class="ladder" aria-label="배포 가능한 곳">
+        <article class="step step-near">
+          <div class="rank">1</div>
+          <div class="place">
+            <h2>itch.io HTML5 페이지</h2>
+            <p>이번 ZIP을 바로 올리기 가장 쉬운 곳</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd><code>index.html</code>이 들어 있는 ZIP</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>itch.io 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>무료. 판매하면 수익 배분 비율을 직접 정함</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill no">거의 없음</span> 정책 위반은 제재 가능</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">2</div>
+          <div class="place">
+            <h2>GitHub Pages</h2>
+            <p>정적 웹앱을 공개 URL로 보여주기 좋음</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>정적 웹 파일 또는 저장소</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>GitHub 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>공개 저장소 기준 무료</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill no">없음</span> 직접 공개</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">3</div>
+          <div class="place">
+            <h2>Netlify / Vercel / Cloudflare Pages</h2>
+            <p>작은 웹앱을 빠르게 배포하기 좋은 호스팅</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>정적 웹 파일 또는 Git 저장소</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>각 서비스 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>개인/취미 무료 플랜 가능</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill no">없음</span> 직접 공개</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">4</div>
+          <div class="place">
+            <h2>Microsoft Store PWA</h2>
+            <p>웹앱을 Windows 스토어 앱처럼 배포</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>먼저 웹에 올라간 PWA, 이후 PWABuilder 패키지</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>Microsoft Partner Center 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>개인 개발자 등록 무료. 회사 계정도 2026년 기준 무료화 발표</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill yes">있음</span> 스토어 정책/인증 심사</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">5</div>
+          <div class="place">
+            <h2>Chrome Web Store</h2>
+            <p>브라우저 확장 프로그램으로 바꿔 배포</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>확장 프로그램 형태로 변환한 ZIP</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>Chrome Web Store 개발자 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>일회성 등록비 필요</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill yes">있음</span> 확장 정책 심사</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">6</div>
+          <div class="place">
+            <h2>Google Play</h2>
+            <p>Android 앱으로 감싸서 더 넓은 모바일 배포</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>Android 앱 패키지. 보통 TWA/Capacitor로 변환</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>Google Play Console 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>일회성 개발자 등록비 25달러</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill yes">있음</span> 앱 콘텐츠/개인정보/기기 정책 심사</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step">
+          <div class="rank">7</div>
+          <div class="place">
+            <h2>Apple App Store</h2>
+            <p>iPhone과 iPad 사용자에게 배포</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>iOS 앱 패키지. 보통 Capacitor/Swift로 변환</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>Apple Developer Program</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>연 99달러</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill yes strong">있음</span> 가장 엄격한 편</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="step step-far">
+          <div class="rank">8</div>
+          <div class="place">
+            <h2>Steam</h2>
+            <p>게임/데스크톱 앱 시장까지 넓히는 단계</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>필요한 형태</dt>
+              <dd>데스크톱 앱 또는 게임 패키지</dd>
+            </div>
+            <div>
+              <dt>계정</dt>
+              <dd>Steamworks 계정</dd>
+            </div>
+            <div>
+              <dt>비용</dt>
+              <dd>앱당 100달러 Steam Direct fee</dd>
+            </div>
+            <div>
+              <dt>심사</dt>
+              <dd><span class="pill yes">있음</span> 빌드와 스토어 페이지 검토</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

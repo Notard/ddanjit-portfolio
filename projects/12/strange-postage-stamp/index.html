@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이상한 우표 수집첩</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe4;
+      --paper-deep: #d9cdb9;
+      --ink: #202627;
+      --muted: #66706c;
+      --line: rgba(32, 38, 39, 0.24);
+      --shadow: rgba(28, 23, 17, 0.22);
+      --keep: #3d776f;
+      --maybe: #9a6d31;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: clamp(22px, 4vw, 52px);
+      background:
+        radial-gradient(circle at 18% 14%, rgba(176, 55, 50, 0.15), transparent 27%),
+        radial-gradient(circle at 86% 24%, rgba(45, 126, 132, 0.16), transparent 28%),
+        linear-gradient(135deg, #eadfcb, #cad7d3 58%, #e1d2be);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: clamp(22px, 4vw, 42px);
+      border-bottom: 1px solid rgba(32, 38, 39, 0.28);
+      padding-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 56px);
+      line-height: 0.95;
+      font-weight: 700;
+    }
+
+    .count {
+      min-width: 7ch;
+      margin: 0;
+      color: var(--muted);
+      font: 15px/1.4 system-ui, sans-serif;
+      text-align: right;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: clamp(24px, 3vw, 36px);
+      align-items: start;
+    }
+
+    .entry {
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .stamp {
+      position: relative;
+      aspect-ratio: 1;
+      padding: clamp(8px, 1.5vw, 14px);
+      background: var(--paper);
+      box-shadow: 0 18px 28px var(--shadow);
+      transform: rotate(var(--tilt));
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      clip-path: polygon(
+        0% 3%, 3% 3%, 3% 0%, 7% 0%, 7% 3%, 11% 3%, 11% 0%, 15% 0%, 15% 3%,
+        19% 3%, 19% 0%, 23% 0%, 23% 3%, 27% 3%, 27% 0%, 31% 0%, 31% 3%,
+        35% 3%, 35% 0%, 39% 0%, 39% 3%, 43% 3%, 43% 0%, 47% 0%, 47% 3%,
+        51% 3%, 51% 0%, 55% 0%, 55% 3%, 59% 3%, 59% 0%, 63% 0%, 63% 3%,
+        67% 3%, 67% 0%, 71% 0%, 71% 3%, 75% 3%, 75% 0%, 79% 0%, 79% 3%,
+        83% 3%, 83% 0%, 87% 0%, 87% 3%, 91% 3%, 91% 0%, 95% 0%, 95% 3%,
+        100% 3%, 100% 7%, 97% 7%, 97% 11%, 100% 11%, 100% 15%, 97% 15%,
+        97% 19%, 100% 19%, 100% 23%, 97% 23%, 97% 27%, 100% 27%, 100% 31%,
+        97% 31%, 97% 35%, 100% 35%, 100% 39%, 97% 39%, 97% 43%, 100% 43%,
+        100% 47%, 97% 47%, 97% 51%, 100% 51%, 100% 55%, 97% 55%, 97% 59%,
+        100% 59%, 100% 63%, 97% 63%, 97% 67%, 100% 67%, 100% 71%, 97% 71%,
+        97% 75%, 100% 75%, 100% 79%, 97% 79%, 97% 83%, 100% 83%, 100% 87%,
+        97% 87%, 97% 91%, 100% 91%, 100% 95%, 97% 95%, 97% 100%, 93% 100%,
+        93% 97%, 89% 97%, 89% 100%, 85% 100%, 85% 97%, 81% 97%, 81% 100%,
+        77% 100%, 77% 97%, 73% 97%, 73% 100%, 69% 100%, 69% 97%, 65% 97%,
+        65% 100%, 61% 100%, 61% 97%, 57% 97%, 57% 100%, 53% 100%, 53% 97%,
+        49% 97%, 49% 100%, 45% 100%, 45% 97%, 41% 97%, 41% 100%, 37% 100%,
+        37% 97%, 33% 97%, 33% 100%, 29% 100%, 29% 97%, 25% 97%, 25% 100%,
+        21% 100%, 21% 97%, 17% 97%, 17% 100%, 13% 100%, 13% 97%, 9% 97%,
+        9% 100%, 5% 100%, 5% 97%, 0% 97%, 0% 93%, 3% 93%, 3% 89%, 0% 89%,
+        0% 85%, 3% 85%, 3% 81%, 0% 81%, 0% 77%, 3% 77%, 3% 73%, 0% 73%,
+        0% 69%, 3% 69%, 3% 65%, 0% 65%, 0% 61%, 3% 61%, 3% 57%, 0% 57%,
+        0% 53%, 3% 53%, 3% 49%, 0% 49%, 0% 45%, 3% 45%, 3% 41%, 0% 41%,
+        0% 37%, 3% 37%, 3% 33%, 0% 33%, 0% 29%, 3% 29%, 3% 25%, 0% 25%,
+        0% 21%, 3% 21%, 3% 17%, 0% 17%, 0% 13%, 3% 13%, 3% 9%, 0% 9%
+      );
+    }
+
+    .entry[data-status="maybe"] .stamp {
+      opacity: 0.78;
+      filter: saturate(0.82);
+    }
+
+    .stamp:hover {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: 0 24px 34px rgba(28, 23, 17, 0.28);
+    }
+
+    .stamp::before {
+      content: "";
+      position: absolute;
+      inset: 4.4%;
+      border: 1px solid rgba(32, 38, 39, 0.58);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stamp img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--paper-deep);
+    }
+
+    figcaption {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      color: var(--ink);
+    }
+
+    .title {
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .number {
+      color: var(--muted);
+      font: 13px/1.35 system-ui, sans-serif;
+      white-space: nowrap;
+    }
+
+    .note {
+      grid-column: 1 / -1;
+      min-height: 38px;
+      margin: 0;
+      color: rgba(32, 38, 39, 0.72);
+      font: 14px/1.45 system-ui, sans-serif;
+    }
+
+    .badge {
+      grid-column: 1 / -1;
+      justify-self: start;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font: 12px/1.25 system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .badge.keep {
+      color: var(--keep);
+      background: rgba(61, 119, 111, 0.1);
+    }
+
+    .badge.maybe {
+      color: var(--maybe);
+      background: rgba(154, 109, 49, 0.1);
+      border-style: dashed;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 20px;
+      }
+
+      header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .count {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>이상한 우표 수집첩</h1>
+      <p class="count" id="stampCount"></p>
+    </header>
+    <main class="gallery" id="gallery" aria-label="이상한 우표 갤러리"></main>
+  </div>
+
+  <script>
+    const stamps = [
+      {
+        title: "야근 뒤 컵라면",
+        description: "국물은 식었는데 이상하게 위로는 아직 따뜻하다.",
+        file: "strange-ramen-stamp.png",
+        alt: "컵라면을 공식 우표처럼 그린 이상한 일러스트 우표",
+        status: "keep"
+      },
+      {
+        title: "사라진 양말 1호",
+        description: "짝은 없지만 표정만큼은 분실물 보관소의 주인 같다.",
+        file: "strange-sock-stamp.png",
+        alt: "양말 한 짝을 공식 우표처럼 그린 이상한 일러스트 우표",
+        status: "keep"
+      },
+      {
+        title: "싱크대 옆 머그컵",
+        description: "씻기 전까지는 오늘 일을 다 기억해 주는 컵.",
+        file: "strange-mug-stamp.png",
+        alt: "머그컵을 공식 우표처럼 그린 이상한 일러스트 우표",
+        status: "maybe"
+      },
+      {
+        title: "서랍 속 마지막 건전지",
+        description: "될 것 같기도 하고 아닐 것 같기도 해서 더 못 버린다.",
+        file: "strange-battery-stamp.png",
+        alt: "건전지를 공식 우표처럼 그린 이상한 일러스트 우표",
+        status: "maybe"
+      },
+      {
+        title: "햇빛 맡은 빨래집게",
+        description: "작은 힘으로 오후를 붙잡고 있는 성실한 친구.",
+        file: "strange-clothespin-stamp.png",
+        alt: "빨래집게를 공식 우표처럼 그린 이상한 일러스트 우표",
+        status: "keep"
+      }
+    ];
+
+    const gallery = document.querySelector("#gallery");
+    const stampCount = document.querySelector("#stampCount");
+    const tilts = ["-2.2deg", "1.4deg", "-0.8deg", "2deg", "-1.5deg", "0.7deg"];
+    const statusLabels = {
+      keep: "보관",
+      maybe: "후보"
+    };
+
+    stampCount.textContent = `${stamps.length}장`;
+
+    gallery.innerHTML = stamps.map((stamp, index) => `
+      <figure class="entry" data-status="${stamp.status}">
+        <div class="stamp" style="--tilt: ${tilts[index % tilts.length]}">
+          <img src="${stamp.file}" alt="${stamp.alt}">
+        </div>
+        <figcaption>
+          <span class="title">${stamp.title}</span>
+          <span class="number">${String(index + 1).padStart(2, "0")}</span>
+          <p class="note">${stamp.description}</p>
+          <span class="badge ${stamp.status}">${statusLabels[stamp.status]}</span>
+        </figcaption>
+      </figure>
+    `).join("");
+  </script>
+</body>
+</html>

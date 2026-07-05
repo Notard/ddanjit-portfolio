@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="둥실이 아이콘">
+  <rect width="512" height="512" rx="112" fill="#fff7ec"/>
+  <circle cx="256" cy="282" r="146" fill="#4f9f6f"/>
+  <path fill="#8ed6ad" d="M147 192c-38-48-25-103 22-125 36 22 61 60 66 106-29 5-59 11-88 19Zm218 0c38-48 25-103-22-125-36 22-61 60-66 106 29 5 59 11 88 19Z"/>
+  <path fill="#ffd9cf" d="M172 151c-17-26-10-53 11-67 18 17 31 39 36 65-15 0-31 1-47 2Zm168-2c5-26 18-48 36-65 21 14 28 41 11 67-16-1-32-2-47-2Z"/>
+  <ellipse cx="256" cy="378" rx="125" ry="34" fill="#31694f" opacity=".18"/>
+  <path fill="#3f8064" d="M160 361c-1 35 37 62 96 62s97-27 96-62c-23 25-55 39-96 39s-73-14-96-39Z"/>
+  <circle cx="206" cy="270" r="24" fill="#20342d"/>
+  <circle cx="306" cy="270" r="24" fill="#20342d"/>
+  <circle cx="216" cy="260" r="8" fill="#ffffff" opacity=".7"/>
+  <circle cx="316" cy="260" r="8" fill="#ffffff" opacity=".7"/>
+  <ellipse cx="174" cy="321" rx="25" ry="15" fill="#df6f8d" opacity=".5"/>
+  <ellipse cx="338" cy="321" rx="25" ry="15" fill="#df6f8d" opacity=".5"/>
+  <path d="M229 318c11 24 43 24 54 0" fill="none" stroke="#20342d" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="394" cy="139" r="16" fill="#f2c84b"/>
+  <circle cx="116" cy="116" r="11" fill="#6fa8dc"/>
+</svg>

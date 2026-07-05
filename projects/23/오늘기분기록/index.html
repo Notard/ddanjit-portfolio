@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘 기분 기록</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f3ee;
+      --paper: #fffaf2;
+      --ink: #26231f;
+      --muted: #6f675e;
+      --line: #ded5c7;
+      --accent: #2f7d72;
+      --accent-strong: #236258;
+      --sun: #d88a28;
+      --rose: #bc607a;
+      --blue: #527da8;
+      --green: #5f8d52;
+      --shadow: 0 18px 50px rgba(56, 44, 26, 0.14);
+      font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0)),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    header {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      padding: 10px 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .today {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-top: 8px;
+    }
+
+    .status {
+      min-height: 38px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 242, 0.78);
+      color: var(--muted);
+      text-align: right;
+      max-width: 360px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    section,
+    aside {
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .journal {
+      padding: 22px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h2,
+    h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(84px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mood {
+      min-height: 98px;
+      display: grid;
+      gap: 7px;
+      place-items: center;
+      padding: 12px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+      color: var(--ink);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .mood:hover,
+    .mood:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .mood[aria-pressed="true"] {
+      background: #e6f1ee;
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 2px rgba(47, 125, 114, 0.22);
+    }
+
+    .face {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .label {
+      font-weight: 700;
+    }
+
+    .score {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 128px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px 14px;
+      background: #fffdf8;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: 2px solid rgba(47, 125, 114, 0.3);
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .secondary {
+      background: #efe7da;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .danger {
+      background: #f3dddd;
+      color: #7a3030;
+      border: 1px solid #dfbcbc;
+    }
+
+    .test-tools {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .test-tools p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .side {
+      display: grid;
+      gap: 18px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .panel {
+      padding: 18px;
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: 46px 1fr 36px;
+      gap: 10px;
+      align-items: center;
+      min-height: 40px;
+      border-bottom: 1px solid rgba(222, 213, 199, 0.72);
+    }
+
+    .week-row:last-child {
+      border-bottom: 0;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #efe7da;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+
+    .report-card {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+    }
+
+    .report-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      min-width: 68px;
+      min-height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e6f1ee;
+      color: var(--accent-strong);
+      font-size: 1.7rem;
+      font-weight: 900;
+    }
+
+    .report-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin: 0 0 6px;
+    }
+
+    .report-period {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .report-body {
+      margin: 15px 0 0;
+      line-height: 1.62;
+      white-space: pre-line;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #efe7da;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .history {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      max-height: 280px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .entry {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+      padding: 10px 12px;
+    }
+
+    .entry strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .entry p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .empty {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      header,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .status {
+        max-width: none;
+        text-align: left;
+      }
+
+      .mood-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 460px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding-top: 18px;
+      }
+
+      .journal,
+      .panel {
+        padding: 14px;
+      }
+
+      .mood-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      header,
+      .journal,
+      .panel:not(.printable) {
+        display: none;
+      }
+
+      .app,
+      main,
+      .side {
+        display: block;
+        width: 100%;
+        padding: 0;
+      }
+
+      .printable {
+        box-shadow: none;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>오늘 기분 기록</h1>
+        <div class="today" id="todayText"></div>
+      </div>
+      <div class="status" id="statusText">오늘의 기분을 골라 주세요.</div>
+    </header>
+
+    <main>
+      <section class="journal" aria-labelledby="journalTitle">
+        <div class="section-title">
+          <h2 id="journalTitle">하루 한 줄</h2>
+          <button class="secondary" id="manualReportButton" type="button">이번 주 리포트 만들기</button>
+        </div>
+
+        <div class="mood-grid" id="moodGrid" aria-label="오늘 기분 선택"></div>
+
+        <label for="note">오늘 남기고 싶은 말</label>
+        <textarea id="note" placeholder="길게 쓰지 않아도 괜찮아요. 지금 마음에 남은 것 하나만 적어도 충분합니다."></textarea>
+
+        <div class="actions">
+          <button class="primary" id="saveButton" type="button">오늘 기록 저장</button>
+          <button class="secondary" id="clearButton" type="button">오늘 기록 비우기</button>
+        </div>
+
+        <div class="test-tools" aria-label="시험용 기록 도구">
+          <p>일주일을 기다리지 않고 확인할 수 있도록 시험용 기록을 넣어 볼 수 있습니다.</p>
+          <div class="actions">
+            <button class="secondary" id="seedTestButton" type="button">시험용 7일 기록 채우기</button>
+            <button class="secondary" id="testReportButton" type="button">시험용 리포트 바로 만들기</button>
+            <button class="secondary danger" id="clearTestButton" type="button">시험용 기록 지우기</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="기분 요약">
+        <div class="panel">
+          <div class="section-title">
+            <h2>최근 7일</h2>
+          </div>
+          <div id="weekList"></div>
+        </div>
+
+        <div class="panel printable">
+          <div class="section-title">
+            <h2>한 주 기분 리포트</h2>
+            <button class="secondary" id="printButton" type="button">인쇄</button>
+          </div>
+          <div id="reportWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title">
+            <h2>기록 목록</h2>
+          </div>
+          <div class="history" id="historyList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dailyMoodJournal.v1";
+    const REPORT_KEY = "dailyMoodReports.v1";
+    const LAST_REPORT_KEY = "dailyMoodLastAutoReportWeek.v1";
+    const TEST_FLAG = "codex-test";
+
+    const moods = [
+      { score: 1, face: ":-(", label: "가라앉음", color: "#527da8" },
+      { score: 2, face: ":-/", label: "무거움", color: "#8a749d" },
+      { score: 3, face: ":-|", label: "보통", color: "#d88a28" },
+      { score: 4, face: ":-)", label: "괜찮음", color: "#5f8d52" },
+      { score: 5, face: ":-D", label: "좋음", color: "#2f7d72" }
+    ];
+
+    const state = {
+      selectedMood: null,
+      entries: loadJson(STORAGE_KEY, {}),
+      reports: loadJson(REPORT_KEY, {})
+    };
+
+    const today = new Date();
+    const todayKey = toDateKey(today);
+    const demoMode = new URLSearchParams(location.search).get("demo") === "1";
+
+    const moodGrid = document.getElementById("moodGrid");
+    const note = document.getElementById("note");
+    const saveButton = document.getElementById("saveButton");
+    const clearButton = document.getElementById("clearButton");
+    const seedTestButton = document.getElementById("seedTestButton");
+    const testReportButton = document.getElementById("testReportButton");
+    const clearTestButton = document.getElementById("clearTestButton");
+    const manualReportButton = document.getElementById("manualReportButton");
+    const printButton = document.getElementById("printButton");
+    const statusText = document.getElementById("statusText");
+    const todayText = document.getElementById("todayText");
+    const weekList = document.getElementById("weekList");
+    const reportWrap = document.getElementById("reportWrap");
+    const historyList = document.getElementById("historyList");
+
+    init();
+
+    function init() {
+      todayText.textContent = formatLongDate(today);
+      renderMoodButtons();
+      if (demoMode) {
+        seedTestData();
+      }
+      hydrateToday();
+      if (!demoMode) {
+        maybeCreateWeeklyReport();
+      } else {
+        const report = createReportForDate(today, true, true);
+        setStatus(`시험용 리포트를 만들었어요. 평균 ${report.averageText}점입니다.`);
+      }
+      renderAll();
+
+      saveButton.addEventListener("click", saveToday);
+      clearButton.addEventListener("click", clearToday);
+      manualReportButton.addEventListener("click", () => {
+        const report = createReportForDate(today, true);
+        renderAll();
+        setStatus(`이번 주 리포트를 만들었어요. 평균 ${report.averageText}점입니다.`);
+      });
+      printButton.addEventListener("click", () => window.print());
+      seedTestButton.addEventListener("click", () => {
+        seedTestData();
+        renderAll();
+        setStatus("지난 7일치 시험용 기록을 채웠어요.");
+      });
+      testReportButton.addEventListener("click", () => {
+        seedTestData();
+        const report = createReportForDate(today, true, true);
+        renderAll();
+        setStatus(`시험용 리포트를 만들었어요. 평균 ${report.averageText}점입니다.`);
+      });
+      clearTestButton.addEventListener("click", () => {
+        clearTestData();
+        renderAll();
+        hydrateToday();
+        setStatus("시험용 기록과 시험용 리포트를 지웠어요.");
+      });
+    }
+
+    function renderMoodButtons() {
+      moodGrid.innerHTML = "";
+      moods.forEach((mood) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mood";
+        button.dataset.score = String(mood.score);
+        button.setAttribute("aria-pressed", "false");
+        button.innerHTML = `
+          <span class="face" aria-hidden="true">${mood.face}</span>
+          <span class="label">${mood.label}</span>
+          <span class="score">${mood.score}점</span>
+        `;
+        button.addEventListener("click", () => selectMood(mood.score));
+        moodGrid.appendChild(button);
+      });
+    }
+
+    function hydrateToday() {
+      const saved = state.entries[todayKey];
+      if (!saved) return;
+      state.selectedMood = saved.score;
+      note.value = saved.note || "";
+      selectMood(saved.score, false);
+      setStatus("오늘 기록을 불러왔어요. 수정한 뒤 다시 저장할 수 있습니다.");
+    }
+
+    function selectMood(score, announce = true) {
+      state.selectedMood = score;
+      document.querySelectorAll(".mood").forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.score === String(score) ? "true" : "false");
+      });
+      if (announce) {
+        const mood = moods.find((item) => item.score === score);
+        setStatus(`${mood.label}으로 골랐어요.`);
+      }
+    }
+
+    function saveToday() {
+      if (!state.selectedMood) {
+        setStatus("먼저 오늘 기분을 하나 골라 주세요.");
+        return;
+      }
+
+      state.entries[todayKey] = {
+        date: todayKey,
+        score: state.selectedMood,
+        note: note.value.trim(),
+        savedAt: new Date().toISOString()
+      };
+      saveJson(STORAGE_KEY, state.entries);
+      renderAll();
+      setStatus("오늘 기록을 저장했어요.");
+    }
+
+    function clearToday() {
+      delete state.entries[todayKey];
+      saveJson(STORAGE_KEY, state.entries);
+      state.selectedMood = null;
+      note.value = "";
+      document.querySelectorAll(".mood").forEach((button) => button.setAttribute("aria-pressed", "false"));
+      renderAll();
+      setStatus("오늘 기록을 비웠어요.");
+    }
+
+    function maybeCreateWeeklyReport() {
+      const now = new Date();
+      const latestSunday = getLatestSundayNine(now);
+      if (!latestSunday || now < latestSunday) return;
+
+      const reportWeekKey = getWeekKey(latestSunday);
+      const lastAutoReport = localStorage.getItem(LAST_REPORT_KEY);
+      if (lastAutoReport === reportWeekKey) return;
+
+      createReportForDate(latestSunday, false);
+      localStorage.setItem(LAST_REPORT_KEY, reportWeekKey);
+      setStatus("예약된 한 주 기분 리포트를 만들었어요.");
+    }
+
+    function createReportForDate(anchorDate, manual, testReport = false) {
+      const { start, end } = getWeekRange(anchorDate);
+      const keys = datesBetween(start, end).map(toDateKey);
+      const weekEntries = keys.map((key) => state.entries[key]).filter(Boolean);
+      const reportKey = getWeekKey(end);
+      const scores = weekEntries.map((entry) => entry.score);
+      const average = scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
+      const best = weekEntries.slice().sort((a, b) => b.score - a.score)[0];
+      const notes = weekEntries.map((entry) => entry.note).filter(Boolean);
+
+      const report = {
+        key: reportKey,
+        createdAt: new Date().toISOString(),
+        manual,
+        testReport,
+        period: `${formatShortDate(start)} - ${formatShortDate(end)}`,
+        count: weekEntries.length,
+        average: Number(average.toFixed(2)),
+        averageText: average ? average.toFixed(1) : "0.0",
+        title: buildReportTitle(average, weekEntries.length),
+        body: buildReportBody(average, weekEntries.length, best, notes, weekEntries),
+        chips: buildReportChips(weekEntries, notes)
+      };
+
+      state.reports[reportKey] = report;
+      saveJson(REPORT_KEY, state.reports);
+      return report;
+    }
+
+    function seedTestData() {
+      const samples = [
+        { score: 3, note: "월요일은 몸이 조금 느렸지만, 할 일의 첫 단추는 끼웠다." },
+        { score: 4, note: "오전에 집중이 잘됐다. 점심 뒤 산책이 꽤 도움이 됐다." },
+        { score: 2, note: "생각보다 지치는 일이 많았다. 일찍 쉬어야겠다고 느꼈다." },
+        { score: 4, note: "작은 문제 하나를 해결했다. 덕분에 마음이 가벼워졌다." },
+        { score: 5, note: "기대하지 않았던 좋은 소식을 들었다. 오래 웃었다." },
+        { score: 3, note: "크게 좋지도 나쁘지도 않았다. 정리할 시간을 조금 가졌다." },
+        { score: 4, note: "한 주를 돌아보니 그래도 버틴 힘이 보인다." }
+      ];
+
+      datesBetween(addDays(today, -6), today).forEach((date, index) => {
+        const key = toDateKey(date);
+        const existing = state.entries[key];
+        if (existing && existing.testFlag !== TEST_FLAG) return;
+        state.entries[key] = {
+          date: key,
+          score: samples[index].score,
+          note: samples[index].note,
+          savedAt: new Date().toISOString(),
+          testFlag: TEST_FLAG
+        };
+      });
+      saveJson(STORAGE_KEY, state.entries);
+    }
+
+    function clearTestData() {
+      Object.keys(state.entries).forEach((key) => {
+        if (state.entries[key].testFlag === TEST_FLAG) delete state.entries[key];
+      });
+      Object.keys(state.reports).forEach((key) => {
+        if (state.reports[key].testReport) delete state.reports[key];
+      });
+      saveJson(STORAGE_KEY, state.entries);
+      saveJson(REPORT_KEY, state.reports);
+      if (state.entries[todayKey]) {
+        state.selectedMood = state.entries[todayKey].score;
+        note.value = state.entries[todayKey].note || "";
+      } else {
+        state.selectedMood = null;
+        note.value = "";
+        document.querySelectorAll(".mood").forEach((button) => button.setAttribute("aria-pressed", "false"));
+      }
+    }
+
+    function renderAll() {
+      renderWeekList();
+      renderReport();
+      renderHistory();
+    }
+
+    function renderWeekList() {
+      const dates = datesBetween(addDays(today, -6), today);
+      weekList.innerHTML = "";
+      dates.forEach((date) => {
+        const key = toDateKey(date);
+        const entry = state.entries[key];
+        const score = entry ? entry.score : 0;
+        const row = document.createElement("div");
+        row.className = "week-row";
+        row.innerHTML = `
+          <strong>${formatWeekday(date)}</strong>
+          <div class="bar" aria-label="${formatShortDate(date)} ${score || "기록 없음"}">
+            <span style="width:${score * 20}%; background:${getMoodColor(score)}"></span>
+          </div>
+          <span>${score ? score + "점" : "-"}</span>
+        `;
+        weekList.appendChild(row);
+      });
+    }
+
+    function renderReport() {
+      const latest = Object.values(state.reports).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      if (!latest) {
+        reportWrap.innerHTML = `<p class="empty">아직 리포트가 없어요. 일요일 밤 9시 이후에 자동으로 만들어지고, 지금 바로 만들 수도 있습니다.</p>`;
+        return;
+      }
+
+      reportWrap.innerHTML = `
+        <article class="report-card">
+          <div class="report-top">
+            <div>
+              <p class="report-title">${escapeHtml(latest.title)}</p>
+              <p class="report-period">${escapeHtml(latest.period)} · ${escapeHtml(formatRecordCount(latest.count))}</p>
+            </div>
+            <div class="badge">${escapeHtml(latest.averageText)}</div>
+          </div>
+          <p class="report-body">${escapeHtml(latest.body)}</p>
+          <div class="chips">${latest.chips.map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")}</div>
+        </article>
+      `;
+    }
+
+    function renderHistory() {
+      const entries = Object.values(state.entries).sort((a, b) => b.date.localeCompare(a.date));
+      if (!entries.length) {
+        historyList.innerHTML = `<p class="empty">기록을 남기면 여기에 차곡차곡 모입니다.</p>`;
+        return;
+      }
+
+      historyList.innerHTML = entries.map((entry) => {
+        const mood = moods.find((item) => item.score === entry.score);
+        return `
+          <article class="entry">
+            <strong>${escapeHtml(entry.date)} · ${escapeHtml(mood.label)} ${entry.score}점</strong>
+            <p>${escapeHtml(entry.note || "메모 없음")}${entry.testFlag === TEST_FLAG ? " · 시험용" : ""}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function buildReportTitle(average, count) {
+      if (!count) return "아직 비어 있는 한 주에게";
+      if (average >= 4.2) return "잘 웃어 준 한 주에게";
+      if (average >= 3.2) return "차분히 지나온 한 주에게";
+      if (average >= 2.2) return "조금 무거웠던 한 주에게";
+      return "천천히 쉬어 가야 할 한 주에게";
+    }
+
+    function buildReportBody(average, count, best, notes, weekEntries) {
+      if (!count) {
+        return "이번 주의 기분은 아직 기록 밖에 머물러 있었어요.\n괜찮아요. 다음 주에는 하루 한 줄만 남겨도 충분합니다.\n다음 주의 당신을 조용히 응원할게요.";
+      }
+
+      const flowLine = buildMoodFlowLine(weekEntries);
+      const tone = average >= 4 ? "좋은 기운이 여러 날에 걸쳐 이어졌어요."
+        : average >= 3 ? "크게 멀리 가지 않고, 중간쯤에서 마음을 붙잡아 온 날이 많았어요."
+        : "조금 낮은 곳에 머문 날이 있었지만, 그래도 하루하루를 지나왔어요.";
+      const bestLine = best ? `${best.date}에는 마음이 조금 더 환해졌고요.` : "";
+      const noteLine = notes.length
+        ? `남겨 둔 말들을 보면, 이번 주의 마음이 그냥 지나가지만은 않았다는 게 보여요.`
+        : "짧게 남은 기록만으로도 이번 주의 온도는 충분히 전해져요.";
+      return `${flowLine}\n${tone} ${bestLine}\n${noteLine}\n다음 주에는 조금 더 가볍게 숨 쉴 수 있기를 응원할게요.`;
+    }
+
+    function buildMoodFlowLine(weekEntries) {
+      const scores = weekEntries
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((entry) => entry.score);
+
+      if (!scores.length) return "이번 주의 기분은 아직 또렷한 흐름을 만들지 못했어요.";
+      if (scores.length === 1) return `이번 주의 기분은 ${describeMood(scores[0])}의 결로 조용히 남아 있어요.`;
+
+      const first = scores[0];
+      const last = scores[scores.length - 1];
+      const min = Math.min(...scores);
+      const max = Math.max(...scores);
+
+      if (max - min <= 1) {
+        return `이번 주의 기분은 ${describeMood(first)} 근처에서 크게 흔들리지 않고 흘렀어요.`;
+      }
+      if (last > first) {
+        return `이번 주의 기분은 ${describeMood(first)}에서 시작해 ${describeMood(last)} 쪽으로 조금 올라왔어요.`;
+      }
+      if (last < first) {
+        return `이번 주의 기분은 ${describeMood(first)}에서 시작해 조금 낮아졌다가, ${describeMood(last)}에 닿아 마무리됐어요.`;
+      }
+      return `이번 주의 기분은 오르내림이 있었지만 결국 ${describeMood(last)} 자리로 돌아왔어요.`;
+    }
+
+    function describeMood(score) {
+      if (score >= 5) return "좋음";
+      if (score >= 4) return "괜찮음";
+      if (score >= 3) return "보통";
+      if (score >= 2) return "무거움";
+      return "가라앉음";
+    }
+
+    function buildReportChips(entries, notes) {
+      const chips = [];
+      chips.push(formatRecordCount(entries.length));
+      if (entries.length) {
+        const average = entries.reduce((sum, entry) => sum + entry.score, 0) / entries.length;
+        chips.push(`평균 ${average.toFixed(1)}점`);
+      }
+      if (notes.length) chips.push(`메모 ${notes.length}개`);
+      if (entries.length >= 5) chips.push("꾸준함");
+      return chips;
+    }
+
+    function formatRecordCount(count) {
+      return count ? `기록된 날 ${count}일` : "기록을 기다리는 중";
+    }
+
+    function getLatestSundayNine(date) {
+      const latest = new Date(date);
+      latest.setHours(21, 0, 0, 0);
+      const diff = latest.getDay();
+      latest.setDate(latest.getDate() - diff);
+      if (date < latest) latest.setDate(latest.getDate() - 7);
+      return latest;
+    }
+
+    function getWeekRange(anchorDate) {
+      const end = new Date(anchorDate);
+      end.setHours(0, 0, 0, 0);
+      const start = addDays(end, -6);
+      return { start, end };
+    }
+
+    function getWeekKey(date) {
+      const { start, end } = getWeekRange(date);
+      return `${toDateKey(start)}_${toDateKey(end)}`;
+    }
+
+    function datesBetween(startDate, endDate) {
+      const dates = [];
+      const cursor = new Date(startDate);
+      cursor.setHours(0, 0, 0, 0);
+      const end = new Date(endDate);
+      end.setHours(0, 0, 0, 0);
+      while (cursor <= end) {
+        dates.push(new Date(cursor));
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return dates;
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function toDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatLongDate(date) {
+      return new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      }).format(date);
+    }
+
+    function formatShortDate(date) {
+      return new Intl.DateTimeFormat("ko-KR", {
+        month: "numeric",
+        day: "numeric",
+        weekday: "short"
+      }).format(date);
+    }
+
+    function formatWeekday(date) {
+      return new Intl.DateTimeFormat("ko-KR", { weekday: "short" }).format(date);
+    }
+
+    function getMoodColor(score) {
+      const mood = moods.find((item) => item.score === score);
+      return mood ? mood.color : "#efe7da";
+    }
+
+    function setStatus(message) {
+      statusText.textContent = message;
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>

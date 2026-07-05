@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Flow</title>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 35% 25%, var(--glow), transparent 46%),
+        linear-gradient(145deg, var(--sky-top), var(--sky-middle) 48%, var(--sky-bottom));
+      transition: background 18s linear;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const moments = [
+      { hour: 0, colors: ['#071326', '#0d2143', '#172f5d', '#203a63'] },
+      { hour: 5, colors: ['#93c9e8', '#c7e6f5', '#f3d7bb', '#ffffff'] },
+      { hour: 8, colors: ['#cfefff', '#9ed8ff', '#def7ff', '#ffffff'] },
+      { hour: 12, colors: ['#f8fcff', '#bfeaff', '#77c9ff', '#ffffff'] },
+      { hour: 16.5, colors: ['#e8f8ff', '#9ddcff', '#67bff2', '#ffffff'] },
+      { hour: 18.5, colors: ['#ffbe72', '#ff8b56', '#d96569', '#ffe2a5'] },
+      { hour: 20.5, colors: ['#1e3566', '#5b426f', '#d16b5f', '#ffb36c'] },
+      { hour: 24, colors: ['#071326', '#0d2143', '#172f5d', '#203a63'] }
+    ];
+
+    function hexToRgb(hex) {
+      const value = hex.replace('#', '');
+      return [
+        parseInt(value.slice(0, 2), 16),
+        parseInt(value.slice(2, 4), 16),
+        parseInt(value.slice(4, 6), 16)
+      ];
+    }
+
+    function mixColor(from, to, amount) {
+      const start = hexToRgb(from);
+      const end = hexToRgb(to);
+      const mixed = start.map((channel, index) => {
+        return Math.round(channel + (end[index] - channel) * amount);
+      });
+
+      return `rgb(${mixed[0]}, ${mixed[1]}, ${mixed[2]})`;
+    }
+
+    function smoothStep(value) {
+      return value * value * (3 - 2 * value);
+    }
+
+    function colorsForHour(hour) {
+      const nextIndex = moments.findIndex((moment) => hour <= moment.hour);
+      if (nextIndex <= 0) {
+        return moments[0].colors;
+      }
+
+      const to = moments[nextIndex];
+      const from = moments[nextIndex - 1];
+      const progress = smoothStep((hour - from.hour) / (to.hour - from.hour));
+
+      return from.colors.map((color, index) => mixColor(color, to.colors[index], progress));
+    }
+
+    function setSkyByTime() {
+      const now = new Date();
+      const hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+      const [top, middle, bottom, glow] = colorsForHour(hour);
+
+      document.body.style.setProperty('--sky-top', top);
+      document.body.style.setProperty('--sky-middle', middle);
+      document.body.style.setProperty('--sky-bottom', bottom);
+      document.body.style.setProperty('--glow', glow);
+    }
+
+    setSkyByTime();
+    setInterval(setSkyByTime, 15000);
+  </script>
+</body>
+</html>

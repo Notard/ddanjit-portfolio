@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘의 운세 카드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #25211c;
+      --muted: #6c655c;
+      --paper: #fffaf0;
+      --card: #fffdf8;
+      --line: rgba(37, 33, 28, 0.14);
+      --red: #b85242;
+      --green: #52745d;
+      --blue: #536f91;
+      --gold: #b38a3d;
+      --glow-a: rgba(184, 82, 66, 0.2);
+      --glow-b: rgba(83, 111, 145, 0.18);
+      --page-bg: linear-gradient(135deg, #f7e5c8 0%, #f4efe4 44%, #d7e1d2 100%);
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 250, 240, 0.94));
+      --card-accent: linear-gradient(135deg, rgba(179, 138, 61, 0.24), rgba(184, 82, 66, 0.14));
+      --chip-bg: rgba(255, 255, 255, 0.46);
+      --symbol-halo: rgba(255, 250, 240, 0.5);
+      --button-hover: rgba(48, 38, 28, 0.14);
+      --shadow: 0 22px 70px rgba(48, 38, 28, 0.22);
+    }
+
+    body.theme-morning {
+      --ink: #243126;
+      --muted: #5d765f;
+      --paper: #fffdf2;
+      --card: #fffefa;
+      --line: rgba(36, 49, 38, 0.13);
+      --red: #e78a63;
+      --green: #67a875;
+      --blue: #6eb5c8;
+      --gold: #e3b64a;
+      --glow-a: rgba(255, 204, 112, 0.36);
+      --glow-b: rgba(118, 194, 157, 0.28);
+      --page-bg: linear-gradient(135deg, #fff2b7 0%, #f5f8df 42%, #bfe8dc 100%);
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 250, 0.94), rgba(238, 255, 226, 0.96));
+      --card-accent: linear-gradient(135deg, rgba(255, 211, 91, 0.58), rgba(87, 199, 133, 0.34));
+      --chip-bg: rgba(255, 252, 209, 0.74);
+      --symbol-halo: rgba(255, 255, 226, 0.68);
+      --button-hover: rgba(86, 122, 81, 0.18);
+      --shadow: 0 22px 68px rgba(98, 127, 82, 0.24);
+    }
+
+    body.theme-day {
+      --ink: #25211c;
+      --muted: #6c655c;
+      --paper: #fffaf0;
+      --card: #fffdf8;
+      --line: rgba(37, 33, 28, 0.14);
+      --red: #b85242;
+      --green: #52745d;
+      --blue: #536f91;
+      --gold: #b38a3d;
+      --glow-a: rgba(184, 82, 66, 0.2);
+      --glow-b: rgba(83, 111, 145, 0.18);
+      --page-bg: linear-gradient(135deg, #f7e5c8 0%, #f4efe4 44%, #d7e1d2 100%);
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 250, 240, 0.94));
+      --card-accent: linear-gradient(135deg, rgba(179, 138, 61, 0.24), rgba(184, 82, 66, 0.14));
+      --chip-bg: rgba(255, 255, 255, 0.46);
+      --symbol-halo: rgba(255, 250, 240, 0.5);
+    }
+
+    body.theme-night {
+      color-scheme: dark;
+      --ink: #f2eadb;
+      --muted: #b9ad9a;
+      --paper: #1b2230;
+      --card: #111827;
+      --line: rgba(242, 234, 219, 0.16);
+      --red: #98636b;
+      --green: #6f8875;
+      --blue: #697fa8;
+      --gold: #a88d58;
+      --glow-a: rgba(80, 102, 155, 0.22);
+      --glow-b: rgba(142, 106, 128, 0.18);
+      --page-bg: linear-gradient(135deg, #080b12 0%, #172033 46%, #242337 100%);
+      --card-bg: linear-gradient(180deg, rgba(24, 34, 56, 0.96), rgba(8, 12, 22, 0.98));
+      --card-accent: linear-gradient(135deg, rgba(72, 98, 159, 0.58), rgba(126, 86, 132, 0.34));
+      --chip-bg: rgba(114, 134, 182, 0.12);
+      --symbol-halo: rgba(16, 22, 35, 0.58);
+      --button-hover: rgba(218, 207, 188, 0.12);
+      --shadow: 0 24px 76px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, var(--glow-a), transparent 28%),
+        radial-gradient(circle at 82% 12%, var(--glow-b), transparent 30%),
+        var(--page-bg);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      transition: background 500ms ease, color 300ms ease;
+    }
+
+    main {
+      width: min(92vw, 520px);
+      padding: 28px 0;
+    }
+
+    .card {
+      position: relative;
+      min-height: 650px;
+      padding: 34px 32px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.34), transparent 36%),
+        linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.2) 9px 12px, transparent 12px 100%),
+        var(--card-bg),
+        var(--card);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+      transition: background 500ms ease, box-shadow 300ms ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 14px 14px auto;
+      height: 12px;
+      border-radius: 6px 6px 0 0;
+      background: var(--card-accent);
+      pointer-events: none;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    h1 {
+      margin: 42px 0 8px;
+      font-size: clamp(38px, 9vw, 58px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      word-break: keep-all;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .symbol {
+      display: grid;
+      place-items: center;
+      width: 142px;
+      height: 142px;
+      margin: 36px auto 30px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.82), transparent 44%),
+        conic-gradient(from 18deg, var(--red), var(--gold), var(--green), var(--blue), var(--red));
+      box-shadow:
+        0 18px 42px var(--button-hover),
+        inset 0 0 0 12px var(--symbol-halo);
+      color: #fffdf8;
+      font-size: 54px;
+      font-weight: 800;
+      text-shadow: 0 2px 16px rgba(37, 33, 28, 0.38);
+    }
+
+    .fortune {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.55;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .chip {
+      min-height: 76px;
+      padding: 12px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--chip-bg);
+    }
+
+    .chip b,
+    .chip span {
+      display: block;
+    }
+
+    .chip b {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chip span {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 30px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button {
+      flex: 0 0 auto;
+      min-width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 18px;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px var(--button-hover);
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(94vw, 430px);
+      }
+
+      .card {
+        min-height: auto;
+        padding: 28px 24px 24px;
+      }
+
+      .topline,
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .symbol {
+        width: 124px;
+        height: 124px;
+        font-size: 46px;
+      }
+
+      .fortune {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card" aria-live="polite">
+      <div class="topline">
+        <span id="dateText"></span>
+        <span id="cardNumber"></span>
+      </div>
+
+      <h1>오늘의 운세</h1>
+      <p class="subtitle" id="subtitleText">하루를 너무 세게 밀지 말고, 먼저 오는 신호부터 천천히 보세요.</p>
+
+      <div class="symbol" id="symbol" aria-hidden="true">光</div>
+
+      <p class="fortune" id="fortuneText"></p>
+      <p class="note" id="noteText"></p>
+
+      <section class="grid" aria-label="오늘의 작은 힌트">
+        <div class="chip">
+          <b>색</b>
+          <span id="colorText"></span>
+        </div>
+        <div class="chip">
+          <b>숫자</b>
+          <span id="numberText"></span>
+        </div>
+        <div class="chip">
+          <b>행동</b>
+          <span id="actionText"></span>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span id="themeText">매일 날짜와 시간에 맞춰 한 장씩 바뀝니다.</span>
+        <button type="button" id="shuffleButton" title="다른 카드 보기" aria-label="다른 카드 보기">↻</button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const fortunes = [
+      {
+        symbol: "光",
+        title: "오늘은 작게 켜 둔 불빛이 길을 보여줍니다.",
+        note: "급하게 결론을 내리기보다, 마음에 남는 단서 하나를 붙잡아 보세요. 거기서 생각보다 괜찮은 다음 장면이 열립니다.",
+        color: "초록",
+        action: "짧게 산책하기"
+      },
+      {
+        symbol: "水",
+        title: "흐름을 이기려 하지 않으면 일이 부드러워집니다.",
+        note: "밀어붙이던 일을 잠깐 내려놓으면 빠진 조각이 보입니다. 오늘의 요령은 힘보다 방향입니다.",
+        color: "푸른 회색",
+        action: "미뤄 둔 답장 보내기"
+      },
+      {
+        symbol: "月",
+        title: "조용한 시간이 생각을 정리해 줍니다.",
+        note: "말을 많이 해야 풀리는 날이 아닙니다. 혼자 적어 본 한 줄이 마음속 소음을 조금 낮춰 줍니다.",
+        color: "은색",
+        action: "메모장 열기"
+      },
+      {
+        symbol: "木",
+        title: "느리게 자라는 일이 오늘의 편입니다.",
+        note: "성과가 바로 보이지 않아도 괜찮습니다. 손을 댄 만큼 안쪽에서 뿌리가 내려갑니다.",
+        color: "올리브",
+        action: "책상 한 칸 비우기"
+      },
+      {
+        symbol: "火",
+        title: "하고 싶은 말을 조금 더 따뜻하게 꺼내 보세요.",
+        note: "솔직함은 날카롭지 않아도 충분히 닿습니다. 말의 온도를 낮추면 관계의 문이 더 쉽게 열립니다.",
+        color: "다홍",
+        action: "고마운 사람 떠올리기"
+      },
+      {
+        symbol: "星",
+        title: "우연처럼 보이는 제안에 작은 가능성이 있습니다.",
+        note: "큰 결정을 할 필요는 없습니다. 다만 흥미가 생긴다면 한 걸음만 가까이 가 보세요.",
+        color: "남색",
+        action: "새 링크 저장하기"
+      },
+      {
+        symbol: "土",
+        title: "기본을 다시 확인하면 마음이 단단해집니다.",
+        note: "오늘은 화려한 변화를 만들기보다 기준을 고르는 날입니다. 오래 쓸 수 있는 선택이 유리합니다.",
+        color: "겨자색",
+        action: "목록 세 줄 쓰기"
+      },
+      {
+        symbol: "風",
+        title: "가볍게 바꾸는 순서 하나가 하루를 살립니다.",
+        note: "막힌 일은 정면으로 밀지 말고 배치를 바꿔 보세요. 시작점을 바꾸면 피로가 줄어듭니다.",
+        color: "하늘색",
+        action: "먼저 쉬운 일 하기"
+      },
+      {
+        symbol: "雨",
+        title: "조금 느슨한 계획이 오히려 끝까지 갑니다.",
+        note: "빈칸을 남겨 두면 예상 밖의 일이 들어와도 흔들리지 않습니다. 오늘은 여백이 실력입니다.",
+        color: "연보라",
+        action: "일정 하나 덜기"
+      },
+      {
+        symbol: "石",
+        title: "마음이 무거운 일은 작게 쪼개면 움직입니다.",
+        note: "처음부터 끝까지 생각하지 않아도 됩니다. 10분짜리 조각 하나면 충분히 시작입니다.",
+        color: "먹색",
+        action: "타이머 맞추기"
+      },
+      {
+        symbol: "花",
+        title: "사소한 다정함이 예상보다 멀리 갑니다.",
+        note: "오늘 건네는 한마디가 누군가의 기분을 바꿀 수 있습니다. 당신에게도 같은 방식으로 돌아옵니다.",
+        color: "분홍",
+        action: "칭찬 한마디 하기"
+      },
+      {
+        symbol: "門",
+        title: "닫힌 줄 알았던 문이 살짝 열려 있습니다.",
+        note: "이미 끝났다고 생각한 일에 다시 볼 틈이 생깁니다. 억지로 붙잡기보다 가능성만 확인해 보세요.",
+        color: "짙은 초록",
+        action: "오래된 파일 열기"
+      }
+    ];
+
+    const themeCopy = {
+      morning: {
+        className: "theme-morning",
+        subtitle: "아침 공기처럼 가볍게, 오늘의 첫 신호를 받아 보세요.",
+        footer: "아침에는 밝고 산뜻한 카드로 열립니다."
+      },
+      day: {
+        className: "theme-day",
+        subtitle: "하루를 너무 세게 밀지 말고, 먼저 오는 신호부터 천천히 보세요.",
+        footer: "낮에는 편안한 빛의 카드로 열립니다."
+      },
+      night: {
+        className: "theme-night",
+        subtitle: "밤에는 속도를 낮추고, 오늘 남은 마음을 조용히 살펴보세요.",
+        footer: "밤에는 어둡고 차분한 카드로 열립니다."
+      }
+    };
+
+    function getPreviewDate() {
+      const dateText = new URLSearchParams(window.location.search).get("date");
+      if (!dateText || !/^\d{4}-\d{2}-\d{2}$/.test(dateText)) return new Date();
+
+      const [year, month, day] = dateText.split("-").map(Number);
+      const previewDate = new Date(year, month - 1, day);
+      if (Number.isNaN(previewDate.getTime())) return new Date();
+      return previewDate;
+    }
+
+    const today = getPreviewDate();
+    let offset = 0;
+
+    function getTheme(date) {
+      const forcedTheme = new URLSearchParams(window.location.search).get("theme");
+      if (["morning", "day", "night"].includes(forcedTheme)) return forcedTheme;
+
+      const hour = date.getHours();
+      if (hour >= 5 && hour < 12) return "morning";
+      if (hour >= 12 && hour < 18) return "day";
+      return "night";
+    }
+
+    function applyTheme(date) {
+      const theme = themeCopy[getTheme(date)];
+      document.body.classList.remove("theme-morning", "theme-day", "theme-night");
+      document.body.classList.add(theme.className);
+      document.getElementById("subtitleText").textContent = theme.subtitle;
+      document.getElementById("themeText").textContent = theme.footer;
+    }
+
+    function dayKey(date) {
+      return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+    }
+
+    function pickFortune(extraOffset = 0) {
+      const key = dayKey(today);
+      const index = Math.abs((key * 17 + 23 + extraOffset) % fortunes.length);
+      const fortune = fortunes[index];
+      const luckyNumber = ((key + index * 11 + extraOffset) % 99) + 1;
+
+      document.getElementById("dateText").textContent = new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      }).format(today);
+      document.getElementById("cardNumber").textContent = `CARD ${String(index + 1).padStart(2, "0")}`;
+      document.getElementById("symbol").textContent = fortune.symbol;
+      document.getElementById("fortuneText").textContent = fortune.title;
+      document.getElementById("noteText").textContent = fortune.note;
+      document.getElementById("colorText").textContent = fortune.color;
+      document.getElementById("numberText").textContent = luckyNumber;
+      document.getElementById("actionText").textContent = fortune.action;
+    }
+
+    document.getElementById("shuffleButton").addEventListener("click", () => {
+      offset += 1;
+      pickFortune(offset);
+    });
+
+    applyTheme(today);
+    pickFortune();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>나만의 캐릭터 만들기</title>
+  <style>
+    :root {
+      --ink: #25221f;
+      --muted: #6f675f;
+      --paper: #fffaf2;
+      --panel: #ffffff;
+      --line: #ddd1c0;
+      --accent: #24796f;
+      --accent-soft: #d9f0ea;
+      --rose: #f4c9c1;
+      --gold: #f7c55b;
+      --shadow: 0 18px 50px rgba(69, 55, 38, .16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background:
+        linear-gradient(120deg, rgba(36, 121, 111, .10), transparent 36%),
+        linear-gradient(240deg, rgba(247, 197, 91, .18), transparent 40%),
+        var(--paper);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(320px, 1fr) minmax(250px, 320px);
+      gap: 22px;
+      padding: 28px;
+    }
+
+    .panel {
+      align-self: stretch;
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h1,
+    .panel h2 {
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .panel h1 {
+      font-size: clamp(24px, 3vw, 34px);
+    }
+
+    .panel h2 {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .intro {
+      margin: 12px 0 22px;
+      color: var(--muted);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .section + .section {
+      margin-top: 24px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice {
+      width: 100%;
+      min-height: 70px;
+      display: grid;
+      grid-template-columns: 54px 1fr 22px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--panel);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      border-color: #9abcb6;
+    }
+
+    .choice[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .thumb {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(37, 34, 31, .10);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .25));
+    }
+
+    .thumb svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .choice strong,
+    .choice span {
+      display: block;
+    }
+
+    .choice strong {
+      font-size: 15px;
+    }
+
+    .choice span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .check {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: transparent;
+    }
+
+    .choice[aria-pressed="true"] .check {
+      background: var(--accent);
+    }
+
+    .stage-wrap {
+      min-height: calc(100vh - 56px);
+      display: grid;
+      grid-template-rows: auto minmax(430px, 1fr) auto;
+      align-items: center;
+      justify-items: center;
+      gap: 18px;
+      padding: 18px 12px;
+    }
+
+    .status {
+      width: min(100%, 620px);
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+    }
+
+    .status h2 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 46px);
+      line-height: 1.05;
+    }
+
+    .status p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .action-button {
+      min-width: 92px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 1px solid #b89966;
+      border-radius: 8px;
+      color: #4f3a19;
+      background: #ffe8bc;
+      cursor: pointer;
+    }
+
+    .action-button.secondary {
+      border-color: #97b9b3;
+      color: #1d625a;
+      background: #e3f4ef;
+    }
+
+    .save-note {
+      width: 100%;
+      min-height: 18px;
+      margin: 2px 0 0;
+      color: var(--accent);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .stage {
+      width: min(78vw, 470px);
+      aspect-ratio: 4 / 5;
+      position: relative;
+      border: 1px solid rgba(116, 98, 72, .28);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, .95) 0 22%, transparent 23%),
+        linear-gradient(180deg, #e7f5ef, #fff1d9 74%);
+      box-shadow: 0 28px 70px rgba(70, 52, 31, .20);
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 8%;
+      height: 10%;
+      border-radius: 50%;
+      background: rgba(81, 62, 42, .14);
+      filter: blur(3px);
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .base-layer { z-index: 1; }
+    .clothes-layer { z-index: 2; }
+    .face-layer { z-index: 3; }
+    .hair-layer { z-index: 4; }
+    .accessory-layer { z-index: 5; }
+
+    .summary {
+      width: min(100%, 620px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .summary div {
+      min-height: 58px;
+      padding: 10px;
+      border: 1px solid rgba(37, 34, 31, .12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .72);
+    }
+
+    .summary b,
+    .summary span {
+      display: block;
+    }
+
+    .summary b {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .summary span {
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+
+      .stage-wrap {
+        min-height: auto;
+        order: -1;
+        padding: 8px 0 4px;
+      }
+
+      .panel {
+        max-height: none;
+      }
+
+      .stage {
+        width: min(92vw, 420px);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .status,
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .status {
+        display: grid;
+      }
+
+      .actions {
+        justify-self: start;
+        justify-content: flex-start;
+      }
+
+      .save-note {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="panel" aria-label="얼굴과 머리 선택">
+      <h1>캐릭터 만들기</h1>
+      <p class="intro">마음에 드는 조각을 고르면 가운데 캐릭터에 바로 겹쳐집니다.</p>
+
+      <section class="section" data-group="face">
+        <h2>얼굴</h2>
+        <div class="choices" id="faceChoices"></div>
+      </section>
+
+      <section class="section" data-group="hair">
+        <h2>머리</h2>
+        <div class="choices" id="hairChoices"></div>
+      </section>
+    </aside>
+
+    <section class="stage-wrap" aria-label="캐릭터 미리보기">
+      <div class="status">
+        <div>
+          <h2 id="characterName">햇살 탐험가</h2>
+          <p id="characterLine">따뜻한 얼굴에 단정한 단발, 노란 후드와 별 가방을 골랐어요.</p>
+        </div>
+        <div class="actions" aria-label="캐릭터 저장과 불러오기">
+          <button class="action-button secondary" id="saveButton" type="button">저장</button>
+          <button class="action-button secondary" id="loadButton" type="button">불러오기</button>
+          <button class="action-button" id="resetButton" type="button">처음으로</button>
+          <p class="save-note" id="saveNote" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="stage" aria-live="polite">
+        <svg class="layer base-layer" id="baseLayer" viewBox="0 0 400 500" aria-hidden="true"></svg>
+        <svg class="layer clothes-layer" id="clothesLayer" viewBox="0 0 400 500" aria-hidden="true"></svg>
+        <svg class="layer face-layer" id="faceLayer" viewBox="0 0 400 500" aria-hidden="true"></svg>
+        <svg class="layer hair-layer" id="hairLayer" viewBox="0 0 400 500" aria-hidden="true"></svg>
+        <svg class="layer accessory-layer" id="accessoryLayer" viewBox="0 0 400 500" aria-hidden="true"></svg>
+      </div>
+
+      <div class="summary" aria-label="선택 요약">
+        <div><b>얼굴</b><span id="faceSummary"></span></div>
+        <div><b>머리</b><span id="hairSummary"></span></div>
+        <div><b>옷</b><span id="clothesSummary"></span></div>
+        <div><b>소품</b><span id="accessorySummary"></span></div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="옷과 소품 선택">
+      <section class="section" data-group="clothes">
+        <h2>옷</h2>
+        <div class="choices" id="clothesChoices"></div>
+      </section>
+
+      <section class="section" data-group="accessory">
+        <h2>소품</h2>
+        <div class="choices" id="accessoryChoices"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const skin = {
+      honey: "#f3bd91",
+      peach: "#ffd2ba",
+      tan: "#c98b60",
+      cocoa: "#8f5f46"
+    };
+
+    const parts = {
+      face: [
+        {
+          id: "sunny",
+          name: "햇살 얼굴",
+          note: "둥근 볼과 편한 미소",
+          color: skin.honey,
+          line: "따뜻한 얼굴",
+          svg: () => `
+            <circle cx="200" cy="168" r="70" fill="${skin.honey}"/>
+            <circle cx="174" cy="176" r="8" fill="#2c2926"/>
+            <circle cx="226" cy="176" r="8" fill="#2c2926"/>
+            <circle cx="154" cy="196" r="12" fill="#ea8f86" opacity=".55"/>
+            <circle cx="246" cy="196" r="12" fill="#ea8f86" opacity=".55"/>
+            <path d="M179 211 C190 224 210 224 221 211" fill="none" stroke="#7c4535" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "calm",
+          name: "차분한 얼굴",
+          note: "살짝 내려온 눈매",
+          color: skin.peach,
+          line: "차분한 얼굴",
+          svg: () => `
+            <circle cx="200" cy="168" r="70" fill="${skin.peach}"/>
+            <path d="M166 176 C173 171 182 171 189 176" fill="none" stroke="#2c2926" stroke-width="5" stroke-linecap="round"/>
+            <path d="M211 176 C218 171 227 171 234 176" fill="none" stroke="#2c2926" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="154" cy="198" r="10" fill="#ef9a94" opacity=".45"/>
+            <circle cx="246" cy="198" r="10" fill="#ef9a94" opacity=".45"/>
+            <path d="M184 214 C194 219 206 219 216 214" fill="none" stroke="#7c4535" stroke-width="4" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "spark",
+          name: "반짝 얼굴",
+          note: "큰 눈과 씩씩한 표정",
+          color: skin.tan,
+          line: "반짝이는 얼굴",
+          svg: () => `
+            <circle cx="200" cy="168" r="70" fill="${skin.tan}"/>
+            <ellipse cx="173" cy="177" rx="10" ry="13" fill="#24211f"/>
+            <ellipse cx="227" cy="177" rx="10" ry="13" fill="#24211f"/>
+            <circle cx="170" cy="172" r="3" fill="#fff"/>
+            <circle cx="224" cy="172" r="3" fill="#fff"/>
+            <path d="M179 212 C190 229 214 229 225 212" fill="none" stroke="#563326" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "focus",
+          name: "집중 얼굴",
+          note: "작은 미소와 깊은 눈",
+          color: skin.cocoa,
+          line: "집중한 얼굴",
+          svg: () => `
+            <circle cx="200" cy="168" r="70" fill="${skin.cocoa}"/>
+            <circle cx="174" cy="178" r="7" fill="#221e1b"/>
+            <circle cx="226" cy="178" r="7" fill="#221e1b"/>
+            <path d="M164 158 L188 154" stroke="#3a261e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M212 154 L236 158" stroke="#3a261e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M186 213 C195 220 205 220 214 213" fill="none" stroke="#351e18" stroke-width="4" stroke-linecap="round"/>
+          `
+        }
+      ],
+      hair: [
+        {
+          id: "bob",
+          name: "단정한 단발",
+          note: "둥근 앞머리",
+          color: "#3a2a22",
+          line: "단정한 단발",
+          svg: () => `
+            <path d="M130 175 C125 105 159 72 201 72 C246 72 279 108 270 180 C260 143 238 126 201 125 C163 126 140 144 130 175 Z" fill="#3a2a22"/>
+            <path d="M134 169 C132 229 162 256 200 256 C238 256 268 229 266 169 C248 202 153 202 134 169 Z" fill="#3a2a22"/>
+            <path d="M145 137 C171 125 198 121 232 133" fill="none" stroke="#5a4034" stroke-width="9" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "wave",
+          name: "물결 웨이브",
+          note: "풍성한 옆머리",
+          color: "#8a5732",
+          line: "물결 웨이브",
+          svg: () => `
+            <path d="M126 194 C104 129 140 75 199 75 C260 75 297 130 274 196 C266 156 244 125 201 120 C158 125 135 156 126 194 Z" fill="#8a5732"/>
+            <path d="M120 185 C100 226 126 270 165 250 C148 235 147 211 161 194 Z" fill="#8a5732"/>
+            <path d="M280 185 C300 226 274 270 235 250 C252 235 253 211 239 194 Z" fill="#8a5732"/>
+            <path d="M151 128 C170 146 194 148 221 124 C235 147 250 158 270 162" fill="none" stroke="#a66a3b" stroke-width="8" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "short",
+          name: "짧은 삐침",
+          note: "가볍고 활발한 머리",
+          color: "#20242d",
+          line: "짧게 삐친 머리",
+          svg: () => `
+            <path d="M137 166 C128 112 157 79 200 79 C243 79 272 112 263 166 C244 135 215 124 200 124 C185 124 156 135 137 166 Z" fill="#20242d"/>
+            <path d="M153 102 L135 73 L173 91 L191 58 L205 91 L242 68 L229 105 Z" fill="#20242d"/>
+            <path d="M151 138 C177 120 221 120 248 138" fill="none" stroke="#343b4a" stroke-width="8" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "bun",
+          name: "높은 묶음",
+          note: "동그란 번 스타일",
+          color: "#5d3a24",
+          line: "높은 묶음 머리",
+          svg: () => `
+            <circle cx="200" cy="76" r="37" fill="#5d3a24"/>
+            <path d="M132 166 C126 111 157 82 200 82 C243 82 274 111 268 166 C247 137 222 126 200 126 C178 126 153 137 132 166 Z" fill="#5d3a24"/>
+            <path d="M145 134 C173 114 227 114 255 134" fill="none" stroke="#785033" stroke-width="8" stroke-linecap="round"/>
+          `
+        }
+      ],
+      clothes: [
+        {
+          id: "hoodie",
+          name: "노란 후드",
+          note: "편한 탐험가 느낌",
+          color: "#f7c55b",
+          line: "노란 후드",
+          svg: () => `
+            <path d="M120 438 C126 340 153 282 200 282 C247 282 274 340 280 438 Z" fill="#f7c55b"/>
+            <path d="M156 302 C168 276 232 276 244 302 C232 322 168 322 156 302 Z" fill="#fbdc8c"/>
+            <path d="M166 356 L234 356 L224 438 L176 438 Z" fill="#e1a83e"/>
+            <path d="M153 339 C130 358 112 389 103 428" fill="none" stroke="#f7c55b" stroke-width="30" stroke-linecap="round"/>
+            <path d="M247 339 C270 358 288 389 297 428" fill="none" stroke="#f7c55b" stroke-width="30" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "jacket",
+          name: "청록 재킷",
+          note: "도시 산책용",
+          color: "#24796f",
+          line: "청록 재킷",
+          svg: () => `
+            <path d="M116 438 C122 342 153 284 200 284 C247 284 278 342 284 438 Z" fill="#24796f"/>
+            <path d="M172 290 L200 355 L228 290 C216 282 184 282 172 290 Z" fill="#fff4df"/>
+            <path d="M167 300 L188 438 M233 300 L212 438" stroke="#185d56" stroke-width="8" stroke-linecap="round"/>
+            <path d="M132 360 C118 381 109 403 103 430" stroke="#24796f" stroke-width="28" stroke-linecap="round"/>
+            <path d="M268 360 C282 381 291 403 297 430" stroke="#24796f" stroke-width="28" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "dress",
+          name: "분홍 원피스",
+          note: "가볍고 산뜻하게",
+          color: "#e78ea1",
+          line: "분홍 원피스",
+          svg: () => `
+            <path d="M152 292 C166 281 234 281 248 292 L297 438 L103 438 Z" fill="#e78ea1"/>
+            <path d="M169 296 L200 346 L231 296" fill="#fff7eb"/>
+            <path d="M154 348 C183 365 217 365 246 348" fill="none" stroke="#f4bcc8" stroke-width="8" stroke-linecap="round"/>
+            <path d="M145 315 C123 341 110 377 105 417" stroke="#e78ea1" stroke-width="25" stroke-linecap="round"/>
+            <path d="M255 315 C277 341 290 377 295 417" stroke="#e78ea1" stroke-width="25" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "cape",
+          name: "보라 망토",
+          note: "작은 영웅 모드",
+          color: "#6656a5",
+          line: "보라 망토",
+          svg: () => `
+            <path d="M105 438 C113 342 150 282 200 282 C250 282 287 342 295 438 Z" fill="#6656a5"/>
+            <path d="M142 304 C158 287 242 287 258 304 L241 438 L159 438 Z" fill="#efe9ff"/>
+            <circle cx="178" cy="312" r="8" fill="#f7c55b"/>
+            <circle cx="222" cy="312" r="8" fill="#f7c55b"/>
+            <path d="M178 312 C190 326 210 326 222 312" fill="none" stroke="#f7c55b" stroke-width="5" stroke-linecap="round"/>
+          `
+        }
+      ],
+      accessory: [
+        {
+          id: "starbag",
+          name: "별 가방",
+          note: "어깨에 메는 작은 가방",
+          color: "#f5a623",
+          line: "별 가방",
+          svg: () => `
+            <path d="M139 302 C185 357 226 390 285 422" fill="none" stroke="#8b6240" stroke-width="9" stroke-linecap="round"/>
+            <rect x="252" y="383" width="58" height="50" rx="10" fill="#f5a623"/>
+            <path d="M281 394 L287 407 L301 409 L291 419 L293 433 L281 426 L268 433 L271 419 L260 409 L274 407 Z" fill="#fff4bf"/>
+          `
+        },
+        {
+          id: "glasses",
+          name: "동그란 안경",
+          note: "똑똑한 작업 모드",
+          color: "#2f3542",
+          line: "동그란 안경",
+          svg: () => `
+            <circle cx="174" cy="177" r="19" fill="none" stroke="#2f3542" stroke-width="5"/>
+            <circle cx="226" cy="177" r="19" fill="none" stroke="#2f3542" stroke-width="5"/>
+            <path d="M193 177 L207 177" stroke="#2f3542" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "ribbon",
+          name: "빨간 리본",
+          note: "머리 위 포인트",
+          color: "#d94d45",
+          line: "빨간 리본",
+          svg: () => `
+            <path d="M178 92 C148 72 134 91 143 116 C161 112 174 105 190 96 Z" fill="#d94d45"/>
+            <path d="M222 92 C252 72 266 91 257 116 C239 112 226 105 210 96 Z" fill="#d94d45"/>
+            <circle cx="200" cy="98" r="13" fill="#b83a36"/>
+          `
+        },
+        {
+          id: "headset",
+          name: "작업 헤드셋",
+          note: "창작 집중용",
+          color: "#334155",
+          line: "작업 헤드셋",
+          svg: () => `
+            <path d="M138 170 C138 101 262 101 262 170" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+            <rect x="124" y="157" width="25" height="52" rx="10" fill="#334155"/>
+            <rect x="251" y="157" width="25" height="52" rx="10" fill="#334155"/>
+            <path d="M260 205 C257 225 239 235 219 232" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+          `
+        }
+      ]
+    };
+
+    Object.assign(parts, {
+      face: [
+        {
+          id: "sunny",
+          name: "햇살 얼굴",
+          note: "둥근 볼과 편한 미소",
+          color: skin.honey,
+          line: "따뜻한 얼굴",
+          svg: () => `
+            <path d="M131 173 C128 119 155 77 199 72 C244 68 276 107 273 169 C271 217 242 252 201 255 C160 253 134 221 131 173 Z" fill="${skin.honey}"/>
+            <path d="M142 166 C146 114 171 90 202 88 C240 90 260 120 262 169 C256 141 238 127 207 125 C176 124 153 137 142 166 Z" fill="#f7cba7" opacity=".38"/>
+            <path d="M148 205 C154 236 178 253 204 252 C234 249 254 225 259 199 C244 242 178 252 148 205 Z" fill="#c17d5b" opacity=".16"/>
+            <path d="M164 173 C171 167 181 168 188 174" fill="none" stroke="#2d2521" stroke-width="5" stroke-linecap="round"/>
+            <path d="M212 174 C220 168 230 168 237 173" fill="none" stroke="#2d2521" stroke-width="5" stroke-linecap="round"/>
+            <path d="M195 183 C191 195 194 201 202 200" fill="none" stroke="#b57455" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="156" cy="200" rx="16" ry="11" fill="#e9857b" opacity=".42"/>
+            <ellipse cx="246" cy="200" rx="16" ry="11" fill="#e9857b" opacity=".42"/>
+            <path d="M179 216 C190 232 214 232 225 216" fill="none" stroke="#733d31" stroke-width="5" stroke-linecap="round"/>
+            <path d="M158 140 C175 131 190 130 205 133" fill="none" stroke="#f8d8bf" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          `
+        },
+        {
+          id: "calm",
+          name: "차분한 얼굴",
+          note: "살짝 내려온 눈매",
+          color: skin.peach,
+          line: "차분한 얼굴",
+          svg: () => `
+            <path d="M130 171 C130 118 158 78 200 75 C242 78 270 118 270 171 C270 219 241 252 200 254 C159 252 130 219 130 171 Z" fill="${skin.peach}"/>
+            <path d="M143 160 C151 111 173 90 201 89 C233 90 252 115 258 158 C238 133 162 132 143 160 Z" fill="#ffe3d4" opacity=".45"/>
+            <path d="M162 177 C170 170 183 170 191 177" fill="none" stroke="#2d2521" stroke-width="5" stroke-linecap="round"/>
+            <path d="M209 177 C217 170 230 170 238 177" fill="none" stroke="#2d2521" stroke-width="5" stroke-linecap="round"/>
+            <path d="M199 184 C195 194 197 201 205 201" fill="none" stroke="#b86e5b" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="157" cy="201" rx="15" ry="10" fill="#ee9a94" opacity=".36"/>
+            <ellipse cx="243" cy="201" rx="15" ry="10" fill="#ee9a94" opacity=".36"/>
+            <path d="M184 216 C194 223 207 223 217 216" fill="none" stroke="#774133" stroke-width="4" stroke-linecap="round"/>
+            <path d="M150 209 C161 241 189 255 219 250 C242 246 257 226 263 202" fill="none" stroke="#f7bfa9" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+          `
+        },
+        {
+          id: "spark",
+          name: "반짝 얼굴",
+          note: "큰 눈과 씩씩한 표정",
+          color: skin.tan,
+          line: "반짝이는 얼굴",
+          svg: () => `
+            <path d="M130 171 C130 118 157 78 199 74 C244 72 273 113 271 171 C269 221 240 253 200 256 C160 253 132 221 130 171 Z" fill="${skin.tan}"/>
+            <path d="M146 160 C156 112 179 90 205 91 C235 94 254 122 258 163 C240 142 164 139 146 160 Z" fill="#dfaa82" opacity=".42"/>
+            <ellipse cx="173" cy="178" rx="11" ry="15" fill="#241e1b"/>
+            <ellipse cx="228" cy="178" rx="11" ry="15" fill="#241e1b"/>
+            <circle cx="169" cy="172" r="4" fill="#fff8ef"/>
+            <circle cx="224" cy="172" r="4" fill="#fff8ef"/>
+            <path d="M162 157 C173 151 184 152 192 159" fill="none" stroke="#6b432f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M209 159 C218 152 230 151 240 157" fill="none" stroke="#6b432f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M197 186 C192 198 196 205 206 202" fill="none" stroke="#8b593f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M179 215 C191 234 216 234 227 215" fill="none" stroke="#563326" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="154" cy="203" rx="13" ry="9" fill="#c76f65" opacity=".28"/>
+            <ellipse cx="247" cy="203" rx="13" ry="9" fill="#c76f65" opacity=".28"/>
+          `
+        },
+        {
+          id: "focus",
+          name: "집중 얼굴",
+          note: "작은 미소와 깊은 눈",
+          color: skin.cocoa,
+          line: "집중한 얼굴",
+          svg: () => `
+            <path d="M129 172 C130 117 158 78 200 74 C244 78 272 118 271 172 C270 221 241 254 200 256 C158 254 130 221 129 172 Z" fill="${skin.cocoa}"/>
+            <path d="M143 160 C152 111 176 90 205 91 C235 94 254 122 258 164 C236 137 164 137 143 160 Z" fill="#a7775d" opacity=".36"/>
+            <circle cx="174" cy="178" r="8" fill="#221e1b"/>
+            <circle cx="226" cy="178" r="8" fill="#221e1b"/>
+            <path d="M160 159 L190 153" stroke="#3a261e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M210 153 L240 159" stroke="#3a261e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M198 186 C194 197 197 204 206 202" fill="none" stroke="#70402f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M185 216 C195 223 206 223 216 216" fill="none" stroke="#321d18" stroke-width="4" stroke-linecap="round"/>
+            <path d="M149 207 C160 241 188 256 218 252 C244 248 259 225 263 201" fill="none" stroke="#b58268" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+          `
+        }
+      ],
+      hair: [
+        {
+          id: "bob",
+          name: "단정한 단발",
+          note: "둥근 앞머리",
+          color: "#3a2a22",
+          line: "단정한 단발",
+          svg: () => `
+            <path d="M126 173 C122 112 153 73 199 70 C247 69 278 109 274 174 C258 143 232 128 201 128 C169 128 143 143 126 173 Z" fill="#3a2a22"/>
+            <path d="M139 160 C148 124 170 103 202 101 C235 102 256 125 264 161 C242 145 219 138 200 138 C179 138 158 145 139 160 Z" fill="#463126"/>
+            <path d="M126 162 C116 197 122 242 157 265 C147 235 151 197 169 160 Z" fill="#34251f"/>
+            <path d="M274 162 C284 197 278 242 243 265 C253 235 249 197 231 160 Z" fill="#34251f"/>
+            <path d="M147 135 C170 117 201 112 232 127" fill="none" stroke="#65483a" stroke-width="8" stroke-linecap="round" opacity=".78"/>
+            <path d="M133 188 C128 219 139 246 164 257" fill="none" stroke="#211814" stroke-width="7" stroke-linecap="round" opacity=".42"/>
+            <path d="M267 188 C272 219 261 246 236 257" fill="none" stroke="#211814" stroke-width="7" stroke-linecap="round" opacity=".42"/>
+          `
+        },
+        {
+          id: "wave",
+          name: "물결 웨이브",
+          note: "풍성한 옆머리",
+          color: "#8a5732",
+          line: "물결 웨이브",
+          svg: () => `
+            <path d="M123 187 C103 128 137 76 198 72 C261 72 298 128 276 190 C266 153 244 126 205 121 C165 123 137 151 123 187 Z" fill="#8a5732"/>
+            <path d="M121 176 C94 212 105 262 144 269 C128 248 132 219 158 191 Z" fill="#7b4b2b"/>
+            <path d="M279 176 C306 212 295 262 256 269 C272 248 268 219 242 191 Z" fill="#7b4b2b"/>
+            <path d="M146 129 C167 151 194 152 222 125 C235 150 251 162 273 165" fill="none" stroke="#ad7041" stroke-width="9" stroke-linecap="round"/>
+            <path d="M134 205 C122 232 128 251 149 263" fill="none" stroke="#a86a3b" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+            <path d="M266 205 C278 232 272 251 251 263" fill="none" stroke="#a86a3b" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+          `
+        },
+        {
+          id: "short",
+          name: "짧은 삐침",
+          note: "가볍고 활발한 머리",
+          color: "#20242d",
+          line: "짧게 삐친 머리",
+          svg: () => `
+            <path d="M135 166 C127 110 157 76 200 76 C244 76 274 111 265 168 C245 137 219 124 200 123 C181 124 156 137 135 166 Z" fill="#20242d"/>
+            <path d="M151 102 L131 70 L172 90 L190 56 L205 90 L244 66 L230 105 L272 103 L244 129 L156 130 L126 105 Z" fill="#20242d"/>
+            <path d="M148 139 C177 119 222 119 251 139" fill="none" stroke="#394252" stroke-width="8" stroke-linecap="round"/>
+            <path d="M166 95 L188 66 M206 91 L239 72" stroke="#4d5768" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          `
+        },
+        {
+          id: "bun",
+          name: "높은 묶음",
+          note: "동그란 번 스타일",
+          color: "#5d3a24",
+          line: "높은 묶음 머리",
+          svg: () => `
+            <circle cx="200" cy="73" r="39" fill="#5d3a24"/>
+            <path d="M176 58 C189 40 218 44 229 62 C214 54 195 54 176 58 Z" fill="#7b5031" opacity=".65"/>
+            <path d="M131 166 C126 111 157 80 200 80 C244 80 275 111 269 166 C247 136 222 125 200 125 C178 125 153 136 131 166 Z" fill="#5d3a24"/>
+            <path d="M143 134 C172 113 228 113 257 134" fill="none" stroke="#805638" stroke-width="8" stroke-linecap="round"/>
+            <path d="M160 112 C174 95 225 94 241 113" fill="none" stroke="#6f472d" stroke-width="8" stroke-linecap="round" opacity=".78"/>
+          `
+        }
+      ],
+      clothes: [
+        {
+          id: "hoodie",
+          name: "노란 후드",
+          note: "편한 탐험가 느낌",
+          color: "#f7c55b",
+          line: "노란 후드",
+          svg: () => `
+            <path d="M119 439 C126 346 153 281 200 281 C247 281 274 346 281 439 Z" fill="#f7c55b"/>
+            <path d="M153 306 C164 276 236 276 247 306 C235 329 166 329 153 306 Z" fill="#ffe5a4"/>
+            <path d="M164 350 C185 361 215 361 236 350 L226 439 L174 439 Z" fill="#df9e32" opacity=".72"/>
+            <path d="M153 336 C128 359 112 390 103 427" fill="none" stroke="#f7c55b" stroke-width="31" stroke-linecap="round"/>
+            <path d="M247 336 C272 359 288 390 297 427" fill="none" stroke="#f7c55b" stroke-width="31" stroke-linecap="round"/>
+            <path d="M166 307 C174 333 226 333 234 307" fill="none" stroke="#d5932e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M184 320 L178 346 M216 320 L222 346" stroke="#8d6932" stroke-width="4" stroke-linecap="round"/>
+            <path d="M141 370 C164 385 235 385 259 370" fill="none" stroke="#ffd778" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+          `
+        },
+        {
+          id: "jacket",
+          name: "청록 재킷",
+          note: "도시 산책용",
+          color: "#24796f",
+          line: "청록 재킷",
+          svg: () => `
+            <path d="M115 439 C122 345 153 283 200 283 C247 283 278 345 285 439 Z" fill="#24796f"/>
+            <path d="M171 290 L200 358 L229 290 C216 281 184 281 171 290 Z" fill="#fff4df"/>
+            <path d="M166 300 L187 439 M234 300 L213 439" stroke="#185d56" stroke-width="8" stroke-linecap="round"/>
+            <path d="M132 360 C118 381 109 404 103 430" stroke="#24796f" stroke-width="29" stroke-linecap="round"/>
+            <path d="M268 360 C282 381 291 404 297 430" stroke="#24796f" stroke-width="29" stroke-linecap="round"/>
+            <path d="M152 330 C171 346 190 353 200 354 C211 353 230 346 249 330" fill="none" stroke="#56a79b" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="181" cy="361" r="5" fill="#f4d27a"/>
+            <circle cx="219" cy="361" r="5" fill="#f4d27a"/>
+            <path d="M139 388 C160 402 177 408 196 410" fill="none" stroke="#1b675f" stroke-width="5" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "dress",
+          name: "분홍 원피스",
+          note: "가볍고 산뜻하게",
+          color: "#e78ea1",
+          line: "분홍 원피스",
+          svg: () => `
+            <path d="M151 292 C166 280 234 280 249 292 L300 439 L100 439 Z" fill="#e78ea1"/>
+            <path d="M169 296 L200 348 L231 296" fill="#fff7eb"/>
+            <path d="M145 315 C123 341 110 377 105 417" stroke="#e78ea1" stroke-width="26" stroke-linecap="round"/>
+            <path d="M255 315 C277 341 290 377 295 417" stroke="#e78ea1" stroke-width="26" stroke-linecap="round"/>
+            <path d="M152 347 C183 367 217 367 248 347" fill="none" stroke="#f4bcc8" stroke-width="9" stroke-linecap="round"/>
+            <path d="M133 391 C169 415 232 415 269 391" fill="none" stroke="#f5b7c5" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+            <circle cx="200" cy="311" r="7" fill="#f7c55b"/>
+          `
+        },
+        {
+          id: "cape",
+          name: "보라 망토",
+          note: "작은 영웅 모드",
+          color: "#6656a5",
+          line: "보라 망토",
+          svg: () => `
+            <path d="M105 439 C113 342 150 282 200 282 C250 282 287 342 295 439 Z" fill="#6656a5"/>
+            <path d="M142 304 C158 287 242 287 258 304 L242 439 L158 439 Z" fill="#efe9ff"/>
+            <path d="M115 429 C142 383 149 334 146 300 C128 337 111 383 105 439 Z" fill="#55458f"/>
+            <path d="M285 429 C258 383 251 334 254 300 C272 337 289 383 295 439 Z" fill="#55458f"/>
+            <circle cx="178" cy="312" r="8" fill="#f7c55b"/>
+            <circle cx="222" cy="312" r="8" fill="#f7c55b"/>
+            <path d="M178 312 C190 326 210 326 222 312" fill="none" stroke="#f7c55b" stroke-width="5" stroke-linecap="round"/>
+            <path d="M169 353 C186 366 214 366 232 353" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".74"/>
+          `
+        }
+      ],
+      accessory: [
+        {
+          id: "starbag",
+          name: "별 가방",
+          note: "어깨에 메는 작은 가방",
+          color: "#f5a623",
+          line: "별 가방",
+          svg: () => `
+            <path d="M139 302 C185 357 226 390 285 422" fill="none" stroke="#8b6240" stroke-width="10" stroke-linecap="round"/>
+            <path d="M145 300 C190 350 230 384 288 414" fill="none" stroke="#c09561" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+            <rect x="252" y="382" width="60" height="52" rx="11" fill="#f5a623"/>
+            <path d="M259 389 C274 399 293 399 306 389" fill="none" stroke="#ffc75e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M281 394 L288 407 L302 409 L292 419 L294 433 L281 426 L268 433 L271 419 L260 409 L274 407 Z" fill="#fff4bf"/>
+            <path d="M261 431 L304 431" stroke="#c77918" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+          `
+        },
+        {
+          id: "glasses",
+          name: "동그란 안경",
+          note: "똑똑한 작업 모드",
+          color: "#2f3542",
+          line: "동그란 안경",
+          svg: () => `
+            <circle cx="174" cy="177" r="20" fill="rgba(255,255,255,.12)" stroke="#2f3542" stroke-width="5"/>
+            <circle cx="226" cy="177" r="20" fill="rgba(255,255,255,.12)" stroke="#2f3542" stroke-width="5"/>
+            <path d="M194 177 L206 177" stroke="#2f3542" stroke-width="5" stroke-linecap="round"/>
+            <path d="M162 168 L181 186 M214 168 L233 186" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+          `
+        },
+        {
+          id: "ribbon",
+          name: "빨간 리본",
+          note: "머리 위 포인트",
+          color: "#d94d45",
+          line: "빨간 리본",
+          svg: () => `
+            <path d="M178 92 C148 72 134 91 143 116 C161 112 174 105 190 96 Z" fill="#d94d45"/>
+            <path d="M222 92 C252 72 266 91 257 116 C239 112 226 105 210 96 Z" fill="#d94d45"/>
+            <circle cx="200" cy="98" r="13" fill="#b83a36"/>
+            <path d="M151 94 C162 91 176 94 188 99" fill="none" stroke="#ff8077" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+            <path d="M249 94 C238 91 224 94 212 99" fill="none" stroke="#ff8077" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+            <path d="M200 88 C195 95 195 102 200 109" fill="none" stroke="#8f2e2c" stroke-width="4" stroke-linecap="round"/>
+          `
+        },
+        {
+          id: "headset",
+          name: "작업 헤드셋",
+          note: "창작 집중용",
+          color: "#334155",
+          line: "작업 헤드셋",
+          svg: () => `
+            <path d="M138 170 C138 101 262 101 262 170" fill="none" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+            <path d="M151 117 C176 96 225 96 250 117" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+            <rect x="122" y="156" width="28" height="54" rx="11" fill="#334155"/>
+            <rect x="250" y="156" width="28" height="54" rx="11" fill="#334155"/>
+            <rect x="128" y="166" width="14" height="32" rx="6" fill="#64748b"/>
+            <rect x="258" y="166" width="14" height="32" rx="6" fill="#64748b"/>
+            <path d="M260 205 C257 225 239 235 219 232" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="216" cy="232" r="5" fill="#334155"/>
+          `
+        }
+      ]
+    });
+
+    const state = {
+      face: "sunny",
+      hair: "bob",
+      clothes: "hoodie",
+      accessory: "starbag"
+    };
+
+    const layers = {
+      face: document.getElementById("faceLayer"),
+      hair: document.getElementById("hairLayer"),
+      clothes: document.getElementById("clothesLayer"),
+      accessory: document.getElementById("accessoryLayer")
+    };
+
+    const baseLayer = document.getElementById("baseLayer");
+
+    const summaries = {
+      face: document.getElementById("faceSummary"),
+      hair: document.getElementById("hairSummary"),
+      clothes: document.getElementById("clothesSummary"),
+      accessory: document.getElementById("accessorySummary")
+    };
+
+    const characterName = document.getElementById("characterName");
+    const characterLine = document.getElementById("characterLine");
+    const saveNote = document.getElementById("saveNote");
+    const storageKey = "characterMaker.savedCharacter.v1";
+    let noteTimer = null;
+
+    function getPart(group) {
+      return parts[group].find((item) => item.id === state[group]);
+    }
+
+    function setNote(message) {
+      saveNote.textContent = message;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => {
+        saveNote.textContent = "";
+      }, 2400);
+    }
+
+    function isValidSavedState(saved) {
+      return saved
+        && Object.keys(state).every((group) =>
+          typeof saved[group] === "string"
+          && parts[group].some((item) => item.id === saved[group])
+        );
+    }
+
+    function baseSvg(color) {
+      return `
+        <path d="M195 213 C178 229 176 260 185 288 L215 288 C224 260 222 229 205 213 Z" fill="${color}"/>
+        <path d="M150 438 C155 382 172 337 200 337 C228 337 245 382 250 438 Z" fill="${color}"/>
+        <path d="M117 430 C132 389 147 360 166 343" fill="none" stroke="${color}" stroke-width="27" stroke-linecap="round"/>
+        <path d="M283 430 C268 389 253 360 234 343" fill="none" stroke="${color}" stroke-width="27" stroke-linecap="round"/>
+        <path d="M94 451 C118 420 151 405 200 405 C249 405 282 420 306 451 C255 471 145 471 94 451 Z" fill="rgba(83, 66, 48, .16)"/>
+        <path d="M184 287 C191 296 209 296 216 287" fill="none" stroke="rgba(117,72,50,.22)" stroke-width="4" stroke-linecap="round"/>
+      `;
+    }
+
+    function thumbSvg(item, group) {
+      if (group === "face") {
+        return `<svg viewBox="95 55 210 220">${item.svg()}</svg>`;
+      }
+
+      if (group === "hair") {
+        return `<svg viewBox="85 35 230 245">${item.svg()}</svg>`;
+      }
+
+      if (group === "clothes") {
+        return `<svg viewBox="75 260 250 210">${item.svg()}</svg>`;
+      }
+
+      return `<svg viewBox="95 50 230 400">${item.svg()}</svg>`;
+    }
+
+    function renderChoices(group, rootId) {
+      const root = document.getElementById(rootId);
+      root.innerHTML = parts[group].map((item) => `
+        <button class="choice" type="button" data-group="${group}" data-id="${item.id}" aria-pressed="${state[group] === item.id}">
+          <span class="thumb" aria-hidden="true">${thumbSvg(item, group)}</span>
+          <span>
+            <strong>${item.name}</strong>
+            <span>${item.note}</span>
+          </span>
+          <span class="check" aria-hidden="true">${state[group] === item.id ? "✓" : ""}</span>
+        </button>
+      `).join("");
+    }
+
+    function makeName() {
+      const clothes = getPart("clothes").id;
+      const accessory = getPart("accessory").id;
+      const prefix = {
+        hoodie: "햇살",
+        jacket: "도시",
+        dress: "분홍",
+        cape: "작은 영웅"
+      }[clothes];
+      const suffix = {
+        starbag: "탐험가",
+        glasses: "연구가",
+        ribbon: "친구",
+        headset: "창작자"
+      }[accessory];
+      return `${prefix} ${suffix}`;
+    }
+
+    function render() {
+      baseLayer.innerHTML = baseSvg(getPart("face").color);
+
+      Object.keys(layers).forEach((group) => {
+        layers[group].innerHTML = getPart(group).svg();
+        summaries[group].textContent = getPart(group).name;
+      });
+
+      Object.keys(parts).forEach((group) => {
+        document.querySelectorAll(`[data-group="${group}"][data-id]`).forEach((button) => {
+          const selected = button.dataset.id === state[group];
+          button.setAttribute("aria-pressed", selected);
+          button.querySelector(".check").textContent = selected ? "✓" : "";
+        });
+      });
+
+      characterName.textContent = makeName();
+      characterLine.textContent = `${getPart("face").line}에 ${getPart("hair").line}, ${getPart("clothes").line}와 ${getPart("accessory").line}을 골랐어요.`;
+    }
+
+    renderChoices("face", "faceChoices");
+    renderChoices("hair", "hairChoices");
+    renderChoices("clothes", "clothesChoices");
+    renderChoices("accessory", "accessoryChoices");
+    render();
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest(".choice");
+      if (!button) return;
+
+      state[button.dataset.group] = button.dataset.id;
+      render();
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      state.face = "sunny";
+      state.hair = "bob";
+      state.clothes = "hoodie";
+      state.accessory = "starbag";
+      render();
+      setNote("처음 조합으로 돌아왔어요.");
+    });
+
+    document.getElementById("saveButton").addEventListener("click", () => {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      setNote("지금 캐릭터를 저장했어요.");
+    });
+
+    document.getElementById("loadButton").addEventListener("click", () => {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+
+      if (!isValidSavedState(saved)) {
+        setNote("저장된 캐릭터가 아직 없어요.");
+        return;
+      }
+
+      Object.assign(state, saved);
+      render();
+      setNote("저장한 캐릭터를 불러왔어요.");
+    });
+  </script>
+</body>
+</html>

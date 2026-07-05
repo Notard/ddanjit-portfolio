@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카세트 메모장</title>
+  <style>
+    :root {
+      --bg: #252422;
+      --desk: #ded2bc;
+      --case: #f4ead7;
+      --case-dark: #d2bf9d;
+      --case-line: #8b7960;
+      --window: #2f3638;
+      --tape: #4a2c23;
+      --label: #f8f1e4;
+      --ink: #28231d;
+      --muted: #71634f;
+      --accent: #0f766e;
+      --accent-dark: #0b5751;
+      --danger: #b13a2e;
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 34rem),
+        linear-gradient(135deg, #2f2a25, #151515 64%, #252422);
+      color: var(--ink);
+      font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+    }
+
+    .app {
+      width: min(1040px, calc(100vw - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 30px 0;
+      display: grid;
+      align-content: center;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      color: #f7ecd9;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .status {
+      min-height: 24px;
+      font-size: 14px;
+      color: #d6cab8;
+      text-align: right;
+    }
+
+    .cassette {
+      position: relative;
+      overflow: hidden;
+      min-height: 690px;
+      padding: clamp(16px, 3vw, 32px);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.35), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.12)),
+        var(--case);
+      border: 4px solid #2c2824;
+      border-radius: 24px;
+      box-shadow: var(--shadow), inset 0 0 0 6px rgba(255, 255, 255, 0.24);
+    }
+
+    .cassette::before,
+    .cassette::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 3px solid #4a4035;
+      border-radius: 50%;
+      background: #b9a98e;
+      box-shadow:
+        calc(100vw - 92px) 0 0 #b9a98e,
+        calc(100vw - 92px) 0 0 3px #4a4035;
+    }
+
+    .cassette::before {
+      top: 18px;
+      left: 18px;
+    }
+
+    .cassette::after {
+      bottom: 18px;
+      left: 18px;
+    }
+
+    .cassette-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .stripe {
+      width: min(220px, 30vw);
+      height: 12px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg, #bf3434 0 25%, #e5b443 25% 50%, #197973 50% 75%, #2d5b92 75%);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .label {
+      position: relative;
+      z-index: 1;
+      padding: 16px;
+      background:
+        linear-gradient(#fff9ed, #f4ead7),
+        var(--label);
+      border: 2px solid var(--case-line);
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .label-lines {
+      position: absolute;
+      inset: 16px;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(143, 109, 71, 0.18) 32px
+        );
+      border-radius: 6px;
+    }
+
+    textarea {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      min-height: 340px;
+      padding: 4px 2px;
+      border: 0;
+      resize: vertical;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font: 18px/32px "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+    }
+
+    textarea::placeholder {
+      color: #9f927f;
+    }
+
+    .tape-window {
+      margin: 20px auto 18px;
+      width: min(640px, 100%);
+      min-height: 158px;
+      display: grid;
+      grid-template-columns: 1fr minmax(120px, 180px) 1fr;
+      align-items: center;
+      gap: clamp(12px, 3vw, 32px);
+      padding: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent),
+        var(--window);
+      border: 5px solid #221f1c;
+      border-radius: 18px;
+      box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .reel {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #efe3cd 0 10%, #3b332c 11% 18%, transparent 19%),
+        conic-gradient(from 0deg, #eee2ca 0 9%, #675b4b 9% 13%, #eee2ca 13% 25%, #675b4b 25% 29%, #eee2ca 29% 42%, #675b4b 42% 46%, #eee2ca 46% 60%, #675b4b 60% 64%, #eee2ca 64% 78%, #675b4b 78% 82%, #eee2ca 82% 100%);
+      border: 10px solid #7a4b36;
+      box-shadow: inset 0 0 0 8px #2f241f, 0 0 0 3px #161412;
+    }
+
+    .tape-strip {
+      height: 52px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 48%, rgba(0, 0, 0, 0.18)),
+        var(--tape);
+      border: 3px solid #1a1512;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+      padding: 16px 4px 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0 15px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active,
+    .rewind.is-rewinding {
+      transform: translateY(2px);
+    }
+
+    .save {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .save:hover {
+      background: var(--accent-dark);
+    }
+
+    .clear {
+      background: #fff9ed;
+      border-color: #9c8c73;
+      color: var(--danger);
+    }
+
+    .rewind {
+      min-width: 148px;
+      background: #2c2925;
+      color: #fff4dd;
+      border-color: #080706;
+      box-shadow: inset 0 -5px 0 rgba(255, 255, 255, 0.1), 0 8px 0 #151311;
+    }
+
+    .rewind.is-rewinding {
+      background: #111;
+      box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #151311;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: flex-end;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100vw - 18px, 1040px);
+        padding: 18px 0;
+      }
+
+      header,
+      .cassette-top,
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: start;
+      }
+
+      .status,
+      .meta,
+      .stats {
+        text-align: left;
+      }
+
+      .cassette {
+        min-height: auto;
+        border-radius: 18px;
+      }
+
+      .tape-window {
+        grid-template-columns: 1fr 0.8fr 1fr;
+        min-height: 122px;
+        padding: 14px;
+      }
+
+      .reel {
+        border-width: 7px;
+      }
+
+      textarea {
+        min-height: 300px;
+        font-size: 16px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .rewind {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>카세트 메모장</h1>
+      <div class="status" id="status" aria-live="polite">저장된 메모를 불러오는 중...</div>
+    </header>
+
+    <main class="cassette">
+      <div class="cassette-top">
+        <div class="brand">
+          <span class="stripe"></span>
+          <span>Memo Tape 90</span>
+        </div>
+        <div class="meta" id="lastSaved">아직 저장된 내용이 없습니다.</div>
+      </div>
+
+      <section class="label" aria-label="메모 입력 영역">
+        <div class="label-lines"></div>
+        <textarea id="memo" spellcheck="true" placeholder="여기에 메모를 적어 주세요."></textarea>
+      </section>
+
+      <div class="tape-window" aria-hidden="true">
+        <div class="reel"></div>
+        <div class="tape-strip"></div>
+        <div class="reel"></div>
+      </div>
+
+      <div class="controls">
+        <div class="actions">
+          <button class="rewind" type="button" id="rewindButton" title="누르고 있는 동안 글자가 뒤에서부터 지워집니다.">◀◀ 되감기</button>
+          <button class="save" type="button" id="saveButton">저장</button>
+          <button class="clear" type="button" id="clearButton">지우기</button>
+        </div>
+        <div class="stats">
+          <span id="charCount">0자</span>
+          <span>브라우저에 자동 저장됩니다.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = "simpleMemoApp.content";
+    const savedAtKey = "simpleMemoApp.savedAt";
+
+    const memo = document.querySelector("#memo");
+    const statusText = document.querySelector("#status");
+    const lastSaved = document.querySelector("#lastSaved");
+    const charCount = document.querySelector("#charCount");
+    const saveButton = document.querySelector("#saveButton");
+    const clearButton = document.querySelector("#clearButton");
+    const rewindButton = document.querySelector("#rewindButton");
+
+    let saveTimer = null;
+    let rewindTimer = null;
+    let audioContext = null;
+    let noiseSource = null;
+    let rewindGain = null;
+    let rewindFilter = null;
+    let pitchWobble = null;
+
+    function getAudioContext() {
+      if (!audioContext) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioContext();
+      }
+
+      return audioContext;
+    }
+
+    function createNoiseBuffer(context) {
+      const bufferSize = context.sampleRate * 2;
+      const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+      const output = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i += 1) {
+        output[i] = (Math.random() * 2 - 1) * 0.8;
+      }
+
+      return buffer;
+    }
+
+    function startRewindSound() {
+      const context = getAudioContext();
+
+      if (context.state === "suspended") {
+        context.resume();
+      }
+
+      stopRewindSound();
+
+      noiseSource = context.createBufferSource();
+      noiseSource.buffer = createNoiseBuffer(context);
+      noiseSource.loop = true;
+
+      rewindFilter = context.createBiquadFilter();
+      rewindFilter.type = "bandpass";
+      rewindFilter.frequency.setValueAtTime(1650, context.currentTime);
+      rewindFilter.Q.setValueAtTime(2.8, context.currentTime);
+
+      pitchWobble = context.createOscillator();
+      pitchWobble.type = "sawtooth";
+      pitchWobble.frequency.setValueAtTime(18, context.currentTime);
+
+      const wobbleGain = context.createGain();
+      wobbleGain.gain.setValueAtTime(520, context.currentTime);
+      pitchWobble.connect(wobbleGain);
+      wobbleGain.connect(rewindFilter.frequency);
+
+      rewindGain = context.createGain();
+      rewindGain.gain.setValueAtTime(0.0001, context.currentTime);
+      rewindGain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.04);
+
+      noiseSource.connect(rewindFilter);
+      rewindFilter.connect(rewindGain);
+      rewindGain.connect(context.destination);
+
+      noiseSource.start();
+      pitchWobble.start();
+    }
+
+    function stopRewindSound() {
+      if (!audioContext || !noiseSource) return;
+
+      const context = audioContext;
+      rewindGain?.gain.cancelScheduledValues(context.currentTime);
+      rewindGain?.gain.setTargetAtTime(0.0001, context.currentTime, 0.025);
+
+      const source = noiseSource;
+      const wobble = pitchWobble;
+      setTimeout(() => {
+        try {
+          source.stop();
+          wobble?.stop();
+        } catch (error) {
+          // The browser may have already stopped the node.
+        }
+      }, 90);
+
+      noiseSource = null;
+      pitchWobble = null;
+      rewindFilter = null;
+      rewindGain = null;
+    }
+
+    function formatDate(value) {
+      if (!value) return "아직 저장된 내용이 없습니다.";
+      return `마지막 저장: ${new Intl.DateTimeFormat("ko-KR", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(new Date(value))}`;
+    }
+
+    function updateStats() {
+      charCount.textContent = `${memo.value.length.toLocaleString("ko-KR")}자`;
+    }
+
+    function setStatus(message) {
+      statusText.textContent = message;
+    }
+
+    function saveMemo(message = "저장했습니다.") {
+      const savedAt = new Date().toISOString();
+      localStorage.setItem(storageKey, memo.value);
+      localStorage.setItem(savedAtKey, savedAt);
+      lastSaved.textContent = formatDate(savedAt);
+      setStatus(message);
+    }
+
+    function scheduleSave(message = "자동 저장했습니다.") {
+      setStatus("작성 중...");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveMemo(message), 500);
+    }
+
+    function loadMemo() {
+      memo.value = localStorage.getItem(storageKey) || "";
+      lastSaved.textContent = formatDate(localStorage.getItem(savedAtKey));
+      updateStats();
+      setStatus(memo.value ? "저장된 메모를 불러왔습니다." : "새 메모를 시작할 수 있습니다.");
+    }
+
+    function clearMemo() {
+      if (!memo.value.trim()) {
+        setStatus("지울 내용이 없습니다.");
+        return;
+      }
+
+      const ok = confirm("메모를 모두 지울까요?");
+      if (!ok) return;
+
+      stopRewind();
+      memo.value = "";
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(savedAtKey);
+      lastSaved.textContent = formatDate();
+      updateStats();
+      setStatus("메모를 지웠습니다.");
+      memo.focus();
+    }
+
+    function removeLastCharacter() {
+      if (!memo.value.length) {
+        stopRewind("되감을 글자가 없습니다.");
+        return;
+      }
+
+      memo.value = memo.value.slice(0, -1);
+      memo.selectionStart = memo.value.length;
+      memo.selectionEnd = memo.value.length;
+      updateStats();
+      saveMemo("되감는 중...");
+    }
+
+    function startRewind(event) {
+      event.preventDefault();
+      if (rewindTimer) return;
+      if (!memo.value.length) {
+        setStatus("되감을 글자가 없습니다.");
+        memo.focus();
+        return;
+      }
+
+      rewindButton.classList.add("is-rewinding");
+      rewindButton.setPointerCapture?.(event.pointerId);
+      setStatus("테이프를 되감는 중...");
+      startRewindSound();
+      removeLastCharacter();
+      rewindTimer = setInterval(removeLastCharacter, 45);
+    }
+
+    function stopRewind(message = "되감기를 멈췄습니다.") {
+      stopRewindSound();
+      if (!rewindTimer) return;
+
+      clearInterval(rewindTimer);
+      rewindTimer = null;
+      rewindButton.classList.remove("is-rewinding");
+      saveMemo(message);
+      memo.focus();
+    }
+
+    memo.addEventListener("input", () => {
+      updateStats();
+      scheduleSave();
+    });
+
+    saveButton.addEventListener("click", () => saveMemo());
+    clearButton.addEventListener("click", clearMemo);
+    rewindButton.addEventListener("pointerdown", startRewind);
+    rewindButton.addEventListener("pointerup", () => stopRewind());
+    rewindButton.addEventListener("pointercancel", () => stopRewind());
+    rewindButton.addEventListener("lostpointercapture", () => stopRewind());
+    window.addEventListener("pointerup", () => stopRewind());
+
+    window.addEventListener("keydown", (event) => {
+      const isSaveShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s";
+      if (!isSaveShortcut) return;
+
+      event.preventDefault();
+      saveMemo();
+    });
+
+    loadMemo();
+  </script>
+</body>
+</html>
